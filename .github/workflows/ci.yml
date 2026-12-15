@@ -100,3 +100,18 @@ jobs:
         with:
           name: modular-research
           path: results/modular.json
+  curriculum-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m pip install .
+      - run: python -m aethermind.curriculum --output results/curriculum.json
+      - run: python -m aethermind.curriculum --verify results/curriculum.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curriculum-research
+          path: results/curriculum.json
