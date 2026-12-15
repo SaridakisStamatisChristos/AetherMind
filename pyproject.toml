@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aethermind"
+version = "1.0.0rc1"
+description = "Reproducible cognitive architecture discovery laboratory"
+requires-python = ">=3.13"
+readme = "README.md"
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.scripts]
+aethermind = "aethermind.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
