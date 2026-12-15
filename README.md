@@ -75,3 +75,5 @@ A–F source release candidate v1.0.0rc1 passed all seven CI jobs. Historical an
     python -m aethermind.modular_research
 
 Two recurrent modules, evolvable routing, external registers, internal cycles and task-specialist search, with four matched-candidate-budget comparators. See [G1 protocol](docs/MODULAR_RESEARCH.md). The qualified release-candidate branch is unchanged.
+
+G2 adds [recoverable method-level experiments and isolated capacity witnesses](docs/G2_RECOVERY_CAPACITY.md).

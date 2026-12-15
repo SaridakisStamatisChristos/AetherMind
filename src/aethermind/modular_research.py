@@ -8,8 +8,9 @@ from random import Random
 from statistics import mean
 from .advanced import TASKS, advanced_episodes
 from .evolution import Config, run
-from .modular import ModularMind, create, vary
-from .persistence import publish, read_bundle, runtime_identity
+from .modular import ModularGenome, ModularMind, create, vary
+from .genome import Genome
+from .persistence import clone_json, publish, read_bundle, runtime_identity
 
 METHODS = ("modular", "no_memory", "one_cycle", "uniform_focus", "flat")
 
@@ -133,11 +134,66 @@ def flat_search(cfg, seed):
             "training_memory_slot_updates": 0}
 
 
-def experiment(cfg):
+def config_record(cfg):
+    return {**asdict(cfg), "seeds": list(cfg.seeds)}
+
+
+def validate_completed(cfg, completed):
+    """Check ordered prefix and structural provenance before resuming.
+    Full numerical validation is performed by independent replay.
+    """
+    if not isinstance(completed, list) or len(completed) > len(cfg.seeds) * len(METHODS):
+        raise ValueError("invalid completed-run count")
+    for i, record in enumerate(completed):
+        seed, method = cfg.seeds[i // len(METHODS)], METHODS[i % len(METHODS)]
+        if (record["seed"], record["method"]) != (seed, method):
+            raise ValueError("checkpoint run order mismatch")
+        result = record["result"]
+        budget = cfg.population * cfg.generations
+        if result["candidate_evaluations"] != budget or len(result["lineage"]) != budget:
+            raise ValueError("checkpoint candidate budget mismatch")
+        seen = set()
+        for generation in range(cfg.generations):
+            cohort = result["lineage"][generation * cfg.population:(generation + 1) * cfg.population]
+            for row in cohort:
+                g = (Genome if method == "flat" else ModularGenome).from_record(row["genome"])
+                if row["generation"] != generation or g.identity != row["id"] or not set(row["parents"]) <= seen:
+                    raise ValueError("invalid checkpoint ancestry")
+            seen.update(row["id"] for row in cohort)
+        winner = max(result["lineage"], key=lambda r: (r["metrics"]["mean"], r["id"]))
+        if (winner["id"] != result["champion_id"] or winner["genome"] != result["champion"]
+                or winner["metrics"] != result["train"]):
+            raise ValueError("checkpoint champion mismatch")
+
+
+def experiment(cfg, *, snapshot=None, checkpoint=None, stop_after=None):
+    """Resume at completed seed/method boundaries; no partial search is saved."""
+    completed = []
+    total = len(cfg.seeds) * len(METHODS)
+    if snapshot is not None:
+        if (snapshot["schema"] != 1 or snapshot["runtime"] != modular_runtime()
+                or snapshot["experiment"] != "modular-checkpoint-v1"
+                or snapshot["config"] != config_record(cfg)):
+            raise ValueError("incompatible modular checkpoint")
+        completed = clone_json(snapshot["completed"])
+        validate_completed(cfg, completed)
+    if stop_after is not None and (checkpoint is None or type(stop_after) is not int
+                                   or not len(completed) < stop_after <= total):
+        raise ValueError("stop_after requires a checkpoint and future run boundary")
+    for i in range(len(completed), total):
+        seed, method = cfg.seeds[i // len(METHODS)], METHODS[i % len(METHODS)]
+        result = flat_search(cfg, seed) if method == "flat" else search(cfg, seed, method)
+        completed.append({"seed": seed, "method": method, "result": result})
+        if checkpoint is not None:
+            checkpoint(clone_json({"schema": 1, "runtime": modular_runtime(),
+                                   "experiment": "modular-checkpoint-v1",
+                                   "config": config_record(cfg), "completed": completed}))
+        if stop_after == i + 1 and stop_after < total:
+            return None
     rows = []
-    for seed in cfg.seeds:
-        methods = {m: search(cfg, seed, m) for m in METHODS[:-1]}
-        methods["flat"] = flat_search(cfg, seed)
+    for i, seed in enumerate(cfg.seeds):
+        group = completed[i * len(METHODS):(i + 1) * len(METHODS)]
+        methods = {r["method"]: r["result"] for r in group}
         initial = [r["id"] for r in methods["modular"]["lineage"][:cfg.population]]
         for m in METHODS:
             if methods[m]["candidate_evaluations"] != cfg.population * cfg.generations:
@@ -164,7 +220,7 @@ def experiment(cfg):
         comparisons[m] = {"mean_delta": mean(d), "wins": sum(x > 0 for x in d),
                           "losses": sum(x < 0 for x in d), "ties": sum(x == 0 for x in d),
                           "paired_deltas": d}
-    return {"schema": 1, "config": {**asdict(cfg), "seeds": list(cfg.seeds)},
+    return {"schema": 1, "config": config_record(cfg),
             "status": "exploratory", "rows": rows, "summary": summary,
             "comparisons": comparisons, "zero_reference": .75}
 
@@ -182,8 +238,23 @@ def bundle(result):
 
 
 def verify(path, *, replay=False):
-    _, payload = read_bundle(path, "discovery")
-    if payload.get("experiment") != "modular-v1":
+    kind, payload = read_bundle(path)
+    if kind == "checkpoint" and payload.get("experiment") == "modular-checkpoint-v1":
+        if replay:
+            if payload["runtime"] != modular_runtime():
+                raise ValueError("incompatible runtime")
+            cfg = ResearchConfig(**payload["config"])
+            validate_completed(cfg, payload["completed"])
+            boundary = len(payload["completed"])
+            if not boundary:
+                raise ValueError("empty checkpoint")
+            last = []
+            experiment(cfg, checkpoint=lambda s: last.__setitem__(slice(None), [s]),
+                       stop_after=boundary)
+            if last[0] != payload:
+                raise ValueError("modular checkpoint replay mismatch")
+        return {"integrity": "verified", "replay": "verified" if replay else "not run"}
+    if kind != "discovery" or payload.get("experiment") != "modular-v1":
         raise ValueError("not a modular research bundle")
     if replay:
         if payload["runtime"] != modular_runtime():
@@ -197,6 +268,9 @@ def verify(path, *, replay=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", help="verify and replay a modular research bundle")
+    parser.add_argument("--checkpoint", help="save after each completed method")
+    parser.add_argument("--resume", help="resume a saved modular checkpoint")
+    parser.add_argument("--stop-after", type=int, help="absolute completed-method count")
     parser.add_argument("--seeds", nargs="+", type=int, default=list(range(300, 308)))
     parser.add_argument("--population", type=int, default=24)
     parser.add_argument("--generations", type=int, default=20)
@@ -207,8 +281,23 @@ def main():
     if args.verify:
         print(json.dumps(verify(args.verify, replay=True), indent=2))
         return
-    cfg = ResearchConfig(args.seeds, args.population, args.generations, args.episode_count, args.length)
-    result = experiment(cfg)
+    snapshot = None
+    if args.resume:
+        _, snapshot = read_bundle(args.resume, "checkpoint")
+        cfg = ResearchConfig(**snapshot["config"])
+        if Path(args.resume).resolve() == Path(args.output).resolve():
+            parser.error("resume source and output must differ")
+    else:
+        cfg = ResearchConfig(args.seeds, args.population, args.generations, args.episode_count, args.length)
+    checkpoint = args.checkpoint or args.resume
+    if checkpoint and Path(checkpoint).resolve() == Path(args.output).resolve():
+        parser.error("checkpoint and output must differ")
+    result = experiment(cfg, snapshot=snapshot,
+                        checkpoint=(lambda s: publish(checkpoint, "checkpoint", s)) if checkpoint else None,
+                        stop_after=args.stop_after)
+    if result is None:
+        print(json.dumps({"status": "paused", "checkpoint": checkpoint}))
+        return
     publish(args.output, "discovery", bundle(result))
     print(json.dumps({"summary": result["summary"], "comparisons": result["comparisons"]}, indent=2))
 

@@ -12,7 +12,8 @@ Default eight fresh seeds 300–307, 24 candidates × 20 generations × five met
 
     python -m aethermind.modular_research --output results/modular.json
 
-The new runner publishes an integrity envelope and full traces; replay with the dedicated command below, which checks the envelope, source/runtime identity, and every recorded result. It does not yet support incremental checkpoints or the legacy CLI verify --replay path.
+The new runner publishes an integrity envelope and full traces; replay with the dedicated command below, which checks the envelope, source/runtime identity, and every recorded result. G2 adds method-boundary checkpoints, independent replay and constructive capacity witnesses. Legacy CLI verify --replay remains separate.
 
     python -m aethermind.modular_research --verify results/modular.json
- Task-specific capacity proofs, graduated environmental curriculum, equal-node-step comparison and further architectural expansion remain open.
+
+Joint capacity, interval witness, graduated environmental curriculum, equal-node-step comparison and further architectural expansion remain open.
