@@ -1,4 +1,5 @@
 import math
+from contextlib import closing
 from pathlib import Path
 from random import Random
 import sqlite3
@@ -97,7 +98,7 @@ class LedgerTests(unittest.TestCase):
             run(p,cfg,stop_after=2)
             with self.assertRaises(ValueError):
                 run(p,SearchConfig(999,4,2,1,8))
-            with sqlite3.connect(p) as db:
+            with closing(sqlite3.connect(p)) as db, db:
                 db.execute("UPDATE candidates SET digest='fake' WHERE seq=0")
             with self.assertRaisesRegex(ValueError,"checksum"):
                 run(p,cfg,verify_only=True)
@@ -109,3 +110,13 @@ class LedgerTests(unittest.TestCase):
             p=Path(d)/"native.db"
             run(p,cfg,stop_after=3)
             self.assertEqual(run(p,cfg,workers=2),run(p,cfg,verify_only=True))
+
+    def test_single_record_checksum(self):
+        cfg=SearchConfig(1004,4,2,1,8)
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"one.db"
+            run(p,cfg,stop_after=1)
+            with closing(sqlite3.connect(p)) as db, db:
+                db.execute("UPDATE candidates SET digest='fake' WHERE seq=0")
+            with self.assertRaisesRegex(ValueError,"checksum"):
+                run(p,cfg,verify_only=True)

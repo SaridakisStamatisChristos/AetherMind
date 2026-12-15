@@ -14,6 +14,9 @@ def available():
 
 
 def simulate(genome, inputs, backend="python"):
+    inputs = tuple(tuple(x) for x in inputs)
+    if len(inputs)>4096:
+        raise ValueError("episode too long")
     if backend == "native":
         if _native is None:
             raise RuntimeError("native backend unavailable; build with AETHERMIND_NATIVE=1")

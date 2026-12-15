@@ -19,7 +19,11 @@ struct Ref {
 };
 struct Seq {
     Ref ref;
-    explicit Seq(PyObject* p):ref(PySequence_Fast(p,"expected sequence")) {}
+    static PyObject* checked(PyObject* p) {
+        if(!PyList_CheckExact(p) && !PyTuple_CheckExact(p)) fail("expected list or tuple");
+        return PySequence_Fast(p,"expected sequence");
+    }
+    explicit Seq(PyObject* p):ref(checked(p)) {}
     Py_ssize_t size() const { return PySequence_Fast_GET_SIZE(ref.p); }
     PyObject* operator[](Py_ssize_t i) const { return PySequence_Fast_GET_ITEM(ref.p,i); }
 };
@@ -33,7 +37,7 @@ int integer(PyObject* p,int lo,int hi) {
     return static_cast<int>(v);
 }
 double number(PyObject* p,double bound) {
-    if (!PyFloat_Check(p) && !PyLong_Check(p)) fail("expected number");
+    if (!PyFloat_CheckExact(p) && !PyLong_CheckExact(p)) fail("expected number");
     double v=PyFloat_AsDouble(p);
     if(PyErr_Occurred() || !std::isfinite(v) || std::abs(v)>bound) fail("invalid numeric coefficient");
     return v;
@@ -51,7 +55,9 @@ Graph graph(PyObject* obj) {
     const char* names[]={"tanh","sum","product","gate","leak","oscillator","attention","accumulate","selfread","delta"};
     for(int i=0;i<n;++i) {
         Seq row(ns[i]); if(row.size()!=6 || !PyUnicode_Check(row[0])) fail("invalid gene");
-        const char* name=PyUnicode_AsUTF8(row[0]); if(!name) throw Bad{};
+        Py_ssize_t length=0;
+        const char* name=PyUnicode_AsUTF8AndSize(row[0],&length); if(!name) throw Bad{};
+        if(static_cast<Py_ssize_t>(std::strlen(name))!=length) fail("invalid operation name");
         int op=0; while(op<10 && std::strcmp(name,names[op])) ++op;
         if(op==10) fail("unknown operation");
         g.genes.push_back({op,integer(row[1],0,n+1),integer(row[2],0,n+1),

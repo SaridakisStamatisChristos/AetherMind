@@ -94,15 +94,18 @@ def _evaluate_job(job):
 
 class Ledger:
     def __init__(self,path,cfg,*,create=True):
-        self.db=sqlite3.connect(path,timeout=10)
+        self.db=(sqlite3.connect(path,timeout=10) if create else
+                 sqlite3.connect(Path(path).resolve().as_uri()+"?mode=ro",uri=True,timeout=10))
         try:
             self.db.execute("PRAGMA foreign_keys=ON")
-            self.db.execute("PRAGMA journal_mode=WAL")
-            self.db.execute("PRAGMA synchronous=FULL")
+            if create:
+                self.db.execute("PRAGMA journal_mode=WAL")
+                self.db.execute("PRAGMA synchronous=FULL")
             with self.db:
-                self.db.execute("CREATE TABLE IF NOT EXISTS meta (id INTEGER PRIMARY KEY CHECK(id=1), body BLOB NOT NULL)")
-                self.db.execute("CREATE TABLE IF NOT EXISTS genomes (id TEXT PRIMARY KEY, body BLOB NOT NULL)")
-                self.db.execute("""CREATE TABLE IF NOT EXISTS candidates (
+                if create:
+                    self.db.execute("CREATE TABLE IF NOT EXISTS meta (id INTEGER PRIMARY KEY CHECK(id=1), body BLOB NOT NULL)")
+                    self.db.execute("CREATE TABLE IF NOT EXISTS genomes (id TEXT PRIMARY KEY, body BLOB NOT NULL)")
+                    self.db.execute("""CREATE TABLE IF NOT EXISTS candidates (
                     seq INTEGER PRIMARY KEY, genome TEXT NOT NULL REFERENCES genomes(id),
                     body BLOB NOT NULL, digest TEXT NOT NULL)""")
                 expected=canonical({"schema":SCHEMA,"config":asdict(cfg),"runtime":identity(cfg)})
