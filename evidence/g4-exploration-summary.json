@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "source_commit": "edd1bb85ef1d322520b4efb051687b31f9d1bcd8",
+  "run_id": 49505855033,
+  "job_id": 152407698394,
+  "artifact_id": 16862886132,
+  "artifact_digest": "sha256:d4fee695aa722902bc99eac5ca11ad88dd357e4a7d8665930f272f1bd8d50ecf",
+  "artifact_expires_at": "2027-03-15T09:16:18Z",
+  "config": {
+    "seeds": [
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507
+    ],
+    "population": 24,
+    "generations": 18,
+    "episode_count": 4,
+    "length": 24
+  },
+  "replay": "verified",
+  "summary": {
+    "baseline": {
+      "mean": 0.7452557264772371,
+      "min": 0.7295521090001047,
+      "max": 0.7577340996384269,
+      "accuracy": 0.0142656577480552,
+      "brier": 0.19943441027328498,
+      "mean_train": 0.7637250791339129,
+      "task_means": {
+        "cue_recall": 0.7443739373590876,
+        "context_switch": 0.7428360724331456,
+        "interval": 0.7403556851995681,
+        "hidden_signal": 0.7534572109171471
+      },
+      "mean_training_node_steps": 2353200,
+      "mean_training_memory_slot_updates": 331776,
+      "mean_unique_genomes": 346.125,
+      "wins_over_zero": 3
+    },
+    "lexicase": {
+      "mean": 0.7481035254577029,
+      "min": 0.7439460242148945,
+      "max": 0.7531559563392344,
+      "accuracy": 0.014752077532683002,
+      "brier": 0.603176207649812,
+      "mean_train": 0.7600847646213761,
+      "task_means": {
+        "cue_recall": 0.7465765791306381,
+        "context_switch": 0.7430828799060415,
+        "interval": 0.7469952241861127,
+        "hidden_signal": 0.7557594186080191
+      },
+      "mean_training_node_steps": 2492208,
+      "mean_training_memory_slot_updates": 331776,
+      "mean_unique_genomes": 349.375,
+      "wins_over_zero": 3
+    },
+    "local_variation": {
+      "mean": 0.7465730168395551,
+      "min": 0.7296677299393408,
+      "max": 0.7625263353124018,
+      "accuracy": 0.04166852556086171,
+      "brier": 0.281936944336782,
+      "mean_train": 0.7617459508176025,
+      "task_means": {
+        "cue_recall": 0.7487737800596358,
+        "context_switch": 0.7419806302376055,
+        "interval": 0.7376104497392721,
+        "hidden_signal": 0.7579272073217072
+      },
+      "mean_training_node_steps": 2656416,
+      "mean_training_memory_slot_updates": 331776,
+      "mean_unique_genomes": 376.25,
+      "wins_over_zero": 5
+    },
+    "combined": {
+      "mean": 0.7518936229021206,
+      "min": 0.7306321420243536,
+      "max": 0.7720022338946823,
+      "accuracy": 0.026260564677705364,
+      "brier": 0.3057818324526593,
+      "mean_train": 0.7641017116282467,
+      "task_means": {
+        "cue_recall": 0.754958745714845,
+        "context_switch": 0.7424997523239997,
+        "interval": 0.7542607502258628,
+        "hidden_signal": 0.7558552433437747
+      },
+      "mean_training_node_steps": 2641344,
+      "mean_training_memory_slot_updates": 331776,
+      "mean_unique_genomes": 375.875,
+      "wins_over_zero": 6
+    }
+  },
+  "comparisons": {
+    "lexicase": {
+      "mean_delta": 0.0028477989804657072,
+      "wins": 5,
+      "losses": 3,
+      "ties": 0,
+      "paired_deltas": [
+        -0.005012911256794705,
+        0.004468346273414414,
+        0.015288030823406462,
+        0.006567002715303083,
+        0.006390681106247187,
+        -0.004161644867460401,
+        -0.006993160668067877,
+        0.006236047717677495
+      ]
+    },
+    "local_variation": {
+      "mean_delta": 0.0013172903623180077,
+      "wins": 4,
+      "losses": 4,
+      "ties": 0,
+      "paired_deltas": [
+        -0.003093497589860661,
+        -0.01201368930582436,
+        0.008334551249542965,
+        0.017663970386334715,
+        0.01576106007941458,
+        0.00028899098499435283,
+        -0.007129545439842011,
+        -0.00927351746621552
+      ]
+    },
+    "combined": {
+      "mean_delta": 0.0066378964248834105,
+      "wins": 4,
+      "losses": 4,
+      "ties": 0,
+      "paired_deltas": [
+        -0.0034423719794212104,
+        0.018818775193724546,
+        0.04245012489457756,
+        -0.006746879475237888,
+        0.0044105355290515735,
+        -0.0028877921015130203,
+        -0.004057152255272811,
+        0.004557931593158537
+      ]
+    }
+  },
+  "factorial_interaction": {
+    "mean": 0.0024728070820996956,
+    "paired_values": [
+      0.004664036867234156,
+      0.026364118226134492,
+      0.01882754282162813,
+      -0.030977852576875686,
+      -0.017741205656610193,
+      0.000984861780953028,
+      0.010065553852637077,
+      0.0075954013416965616
+    ]
+  }
+}

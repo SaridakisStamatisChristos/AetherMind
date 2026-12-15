@@ -81,3 +81,5 @@ G2 adds [recoverable method-level experiments and isolated capacity witnesses](d
 G3 adds [progressive environmental curricula](docs/G3_CURRICULUM.md), with adaptive, scheduled and static training controls.
 
 G4 adds [factorial evolutionary exploration](docs/G4_EXPLORATION.md): epsilon lexicase and less destructive variation, with unchanged full-difficulty controls.
+
+G5 adds [hard compute-budget research](docs/G5_COMPUTE.md), separating architecture search gains from extra runtime node and memory updates.

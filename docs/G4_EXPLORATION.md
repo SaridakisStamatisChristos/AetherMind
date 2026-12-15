@@ -10,3 +10,7 @@ Four methods: original G1 modular search (direct call); lexicase only; local-var
     python -m aethermind.exploration --verify results/exploration.json
 
 Full traces and runtime fingerprint are retained. The standalone runner does not yet support incremental checkpoints. G3 outcome is not assumed; G4 intentionally uses the unchanged full-difficulty environment to isolate search factors. G5 will investigate compute-matched budgets; G6 will investigate held-out distribution shifts.
+
+## Observed G4 result
+
+All ten jobs passed at edd1bb85ef1d322520b4efb051687b31f9d1bcd8, run 49505855033. Exact summaries and paired deltas are in evidence/g4-exploration-summary.json. Combined heldout mean 0.7518936229021206, baseline 0.7452557264772371; 4/8 paired wins. Combined used 1.1224477307496175 times baseline mean node updates. No superiority established; G5 uses fresh seeds and a common compute ceiling.

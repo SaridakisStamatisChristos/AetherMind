@@ -130,3 +130,18 @@ jobs:
         with:
           name: exploration-research
           path: results/exploration.json
+  compute-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m pip install .
+      - run: python -m aethermind.compute_research --output results/compute.json
+      - run: python -m aethermind.compute_research --verify results/compute.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compute-research
+          path: results/compute.json
