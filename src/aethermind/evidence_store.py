@@ -63,7 +63,7 @@ class Journal:
     def count(self):
         return self.db.execute("SELECT count(metrics) FROM candidates").fetchone()[0]
 
-    def rows(self, generation=None):
+    def iter_rows(self, generation=None):
         query = """SELECT c.ordinal,c.generation,c.genome,c.parents,c.operator,c.metrics,
                    c.metrics_digest,g.body,g.digest FROM candidates c JOIN genomes g ON g.id=c.genome"""
         args = ()
@@ -71,15 +71,22 @@ class Journal:
             query += " WHERE c.generation=?"
             args = (generation,)
         query += " ORDER BY c.ordinal"
-        result = []
         for ordinal, gen, identity, parents, op, metrics, md, body, gd in self.db.execute(query,args):
             record = unpack(body,gd)
             if Architecture.from_record(record).identity != identity:
                 raise ValueError("journal genome identity mismatch")
-            result.append({"ordinal":ordinal,"generation":gen,"id":identity,"genome":record,
+            yield {"ordinal":ordinal,"generation":gen,"id":identity,"genome":record,
                            "parents":json.loads(parents),"operator":op,
-                           "metrics":None if metrics is None else unpack(metrics,md)})
-        return result
+                           "metrics":None if metrics is None else unpack(metrics,md)}
+
+    def rows(self, generation=None):
+        return list(self.iter_rows(generation))
+
+    def proposal_count(self):
+        return self.db.execute("SELECT count(*) FROM candidates").fetchone()[0]
+
+    def unique_count(self):
+        return self.db.execute("SELECT count(DISTINCT genome) FROM candidates WHERE metrics IS NOT NULL").fetchone()[0]
 
     def stage(self, generation, proposals):
         """Persist a complete generation's proposals atomically before evaluation."""
@@ -114,7 +121,7 @@ class Journal:
 
     def digest(self):
         h = sha256()
-        for row in self.rows():
+        for row in self.iter_rows():
             h.update(canonical(row))
             h.update(b"\n")
         return h.hexdigest()

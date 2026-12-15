@@ -52,3 +52,17 @@ class FastSearchTests(unittest.TestCase):
             SearchConfig(architecture="unbounded")
         with self.assertRaises(ValueError):
             SearchConfig(population=2)
+
+    def test_pending_generation_replay(self):
+        from aethermind.fast_search import SearchState, propose
+        cfg=SearchConfig(1000,4,3,1,8)
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"pending.db"
+            run(cfg,p,stop_after=4)
+            with Journal(p,identity(cfg,None)) as journal:
+                state=SearchState(cfg.population)
+                for row in journal.iter_rows():
+                    state.add(row)
+                journal.stage(1,propose(cfg,1,state))
+            self.assertEqual(verify(cfg,p)["completed"],4)
+            self.assertEqual(run(cfg,p)["candidate_evaluations"],12)

@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 from random import Random
 from statistics import mean
+from collections import deque
+from itertools import zip_longest
 import tempfile
 from .advanced import TASKS, advanced_episodes
 from .architecture import Architecture, create, vary, reference_trace
@@ -97,19 +99,46 @@ def rank(row):
     return row["metrics"]["mean"],row["id"],-row["ordinal"]
 
 
-def propose(cfg,generation,history):
-    if generation and (not history or any(r["metrics"] is None for r in history)):
+class SearchState:
+    """Bounded selection state rebuilt from the transactional journal."""
+    def __init__(self,population):
+        self.recent=deque(maxlen=population)
+        self.champion=None
+        self.specialists={}
+        self.count=0
+        self.node_steps=0
+        self.memory_updates=0
+
+    def add(self,row):
+        if row["ordinal"]!=self.count or row["metrics"] is None:
+            raise ValueError("incomplete or noncontiguous history")
+        metrics=row["metrics"]
+        self.recent.append(row)
+        if self.champion is None or rank(row)>rank(self.champion):
+            self.champion=row
+        for t in TASKS:
+            best=self.specialists.get(t)
+            if best is None or (metrics["tasks"][t],*rank(row))>(best["metrics"]["tasks"][t],*rank(best)):
+                self.specialists[t]=row
+        self.count+=1
+        self.node_steps+=metrics["node_steps"]
+        self.memory_updates+=metrics["memory_slot_updates"]
+
+    def pool(self):
+        rows={r["ordinal"]:r for r in self.recent}
+        for t in TASKS:
+            row=self.specialists[t]
+            rows[row["ordinal"]]=row
+        rows[self.champion["ordinal"]]=self.champion
+        return rows
+
+
+def propose(cfg,generation,state):
+    if state.count!=generation*cfg.population:
         raise ValueError("incomplete preceding history")
     rows=[]
-    pool={}
-    champion=None
-    if generation:
-        champion=max(history,key=rank)
-        pool={r["ordinal"]:r for r in history[-cfg.population:]}
-        for t in TASKS:
-            best=max(history,key=lambda r:(r["metrics"]["tasks"][t],*rank(r)))
-            pool[best["ordinal"]]=best
-        pool[champion["ordinal"]]=champion
+    pool=state.pool() if generation else {}
+    champion=state.champion
     for slot in range(cfg.population):
         rng=rng_for(cfg.seed,generation,slot)
         parents=[]
@@ -159,9 +188,9 @@ def run(cfg, database, *, native_path=None, workers=1, stop_after=None):
             target=total if stop_after is None else stop_after
             if count>target:
                 raise ValueError("stop boundary precedes saved work")
-            history=[]
+            state=SearchState(cfg.population)
             for generation in range(cfg.generations):
-                proposals=propose(cfg,generation,history)
+                proposals=propose(cfg,generation,state)
                 journal.stage(generation,proposals)
                 saved=journal.rows(generation)
                 missing=[r for r in saved if r["metrics"] is None][:target-count]
@@ -175,18 +204,19 @@ def run(cfg, database, *, native_path=None, workers=1, stop_after=None):
                 finished=journal.rows(generation)
                 if any(r["metrics"] is None for r in finished):
                     raise ValueError("incomplete generation")
-                history.extend(finished)
-            if len(history)!=total or journal.rows()!=history:
+                for row in finished:
+                    state.add(row)
+            if state.count!=total or journal.proposal_count()!=total or journal.count()!=total:
                 raise ValueError("unexpected journal rows")
-            champion=max(history,key=rank)
+            champion=state.champion
             holdout=advanced_episodes(cfg.seed*2+1,cfg.episode_count*2,cfg.length)
             result={"status":"completed","config":asdict(cfg),"backend":meta["backend"],
                     "candidate_evaluations":total,"champion_id":champion["id"],
                     "champion":champion["genome"],"train":champion["metrics"],
                     "holdout":evaluate(Architecture.from_record(champion["genome"]),holdout,path,digest),
-                    "training_node_steps":sum(r["metrics"]["node_steps"] for r in history),
-                    "training_memory_slot_updates":sum(r["metrics"]["memory_slot_updates"] for r in history),
-                    "unique_genomes":len({r["id"] for r in history}),"journal_sha256":journal.digest()}
+                    "training_node_steps":state.node_steps,
+                    "training_memory_slot_updates":state.memory_updates,
+                    "unique_genomes":journal.unique_count(),"journal_sha256":journal.digest()}
             return result
     finally:
         if executor is not None:
@@ -199,25 +229,34 @@ def verify(cfg,database,*,native_path=None,workers=1):
     if not Path(database).is_file():
         raise FileNotFoundError(database)
     with Journal(database,meta) as journal:
-        original=journal.rows()
         count=journal.count()
     if not count:
         raise ValueError("empty journal")
     with tempfile.TemporaryDirectory() as tmp:
         other=Path(tmp)/"replay.sqlite"
         result=run(cfg,other,native_path=native_path,workers=workers,stop_after=count)
-        with Journal(other,meta) as journal:
-            replay=journal.rows()
-        # A crash can stage the following generation without committing a
-        # candidate. Verify its proposals too, without evaluating them.
-        if len(original)>len(replay):
-            if len(original)-len(replay)!=cfg.population or count%cfg.population:
-                raise ValueError("unexpected pending proposals")
-            generation=count//cfg.population
-            expected=[{**r,"metrics":None} for r in propose(cfg,generation,replay)]
-            replay+=expected
-        if original!=replay:
-            raise ValueError("journal replay mismatch")
+        with Journal(database,meta) as original, Journal(other,meta) as replay:
+            state=SearchState(cfg.population)
+            extra=None
+            offset=0
+            for actual,expected in zip_longest(original.iter_rows(),replay.iter_rows()):
+                if expected is not None:
+                    if actual!=expected:
+                        raise ValueError("journal replay mismatch")
+                    if expected["metrics"] is not None:
+                        state.add(expected)
+                    continue
+                # A crash can stage the next complete generation before
+                # committing a candidate. Validate that pending batch too.
+                if extra is None:
+                    if count%cfg.population or count>=cfg.population*cfg.generations:
+                        raise ValueError("unexpected pending proposals")
+                    extra=[{**r,"metrics":None} for r in propose(cfg,count//cfg.population,state)]
+                if offset>=len(extra) or actual!=extra[offset]:
+                    raise ValueError("journal pending proposal mismatch")
+                offset+=1
+            if extra is not None and offset!=len(extra):
+                raise ValueError("incomplete pending batch")
     return {"replay":"verified","completed":count,"status":result["status"]}
 
 

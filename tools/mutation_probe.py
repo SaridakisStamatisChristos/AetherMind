@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[1]
 MUTANTS=(
     ("architecture.py","return 2+new_n+slot if slot < slots","return 2+old_n+slot if slot < slots","test_architecture.py"),
     ("evidence_store.py","if sha256(raw).hexdigest() != digest:","if False:","test_fast_search.py"),
-    ("fast_search.py",'if cfg.architecture not in ("flat","flexible"):','if False:','test_fast_search.py'),
+    ("fast_search.py",'if self.architecture not in ("flat","flexible"):','if False:','test_fast_search.py'),
 )
 # Third mutant deliberately tests configuration contract via a dedicated test.
 def main():
