@@ -1,7 +1,8 @@
 """Seeded architecture search with diversity, lineage, and held-out evaluation."""
 from dataclasses import asdict, dataclass
 from random import Random
-from .genome import Genome, genesis, mutate, recombine
+from .genome import ADVANCED_OPS, OPS, Genome, genesis, mutate, recombine
+from .advanced import advanced_episodes, advanced_evaluate, interventions
 from .persistence import runtime_identity, clone_json
 from .tasks import episodes, evaluate
 
@@ -15,8 +16,11 @@ class Config:
     generations: int = 12
     episode_count: int = 4
     length: int = 24
+    profile: str = "classic"
 
     def __post_init__(self):
+        if self.profile not in ("classic", "advanced"):
+            raise ValueError("unknown experiment profile")
         if not 4 <= self.population <= 512 or not 1 <= self.generations <= 1000:
             raise ValueError("population or generation outside limits")
         if not 1 <= self.episode_count <= 64 or not 4 <= self.length <= 512:
@@ -113,11 +117,15 @@ def run(config: Config, *, adaptive=True, snapshot=None, checkpoint=None, stop_a
     next population. No holdout evaluation occurs during an incomplete run.
     """
     rng = Random(config.seed)
-    train = episodes(config.seed * 2, config.episode_count, config.length)
+    advanced = config.profile == "advanced"
+    suite = advanced_episodes if advanced else episodes
+    measure = advanced_evaluate if advanced else evaluate
+    ops = ADVANCED_OPS if advanced else OPS
+    train = suite(config.seed * 2, config.episode_count, config.length)
     # Test data is only consulted after selection terminates.
     archive, history, lineage = {}, [], []
     rewards = {s: [1, 2] for s in STRATEGIES}
-    population = [(genesis(rng), (), "genesis", None) for _ in range(config.population)]
+    population = [(genesis(rng, ops=ops), (), "genesis", None) for _ in range(config.population)]
     initial_best = None
     champion = None
     start = 0
@@ -130,7 +138,7 @@ def run(config: Config, *, adaptive=True, snapshot=None, checkpoint=None, stop_a
     for generation in range(start, config.generations):
         ranked = []
         for genome, parents, strategy, parent_score in population:
-            metrics = evaluate(genome, train)
+            metrics = measure(genome, train)
             score = rank(metrics)
             item = (score, genome.identity, genome, metrics)
             ranked.append(item)
@@ -165,7 +173,7 @@ def run(config: Config, *, adaptive=True, snapshot=None, checkpoint=None, stop_a
                     child = recombine(parent[2], donor[2], rng)
                     ids += (donor[1],)
                 else:
-                    child = mutate(parent[2], rng, strategy)
+                    child = mutate(parent[2], rng, strategy, ops=ops)
                 population.append((child, ids, strategy, parent[0]))
         else:
             population = []
@@ -180,9 +188,13 @@ def run(config: Config, *, adaptive=True, snapshot=None, checkpoint=None, stop_a
         if stop_after == generation + 1 and stop_after < config.generations:
             return None
     score, identity, genome, metrics = champion
-    return {"schema": 1, "config": asdict(config), "adaptive": adaptive,
+    holdout = suite(config.seed * 2 + 1, config.episode_count * 2, config.length)
+    result = {"schema": 1, "config": asdict(config), "adaptive": adaptive,
             "initial_best": initial_best, "champion_id": identity,
             "champion": genome.record(), "train": metrics,
-            "holdout": evaluate(genome, episodes(config.seed * 2 + 1, config.episode_count * 2, config.length)), "history": history,
+            "holdout": measure(genome, holdout), "history": history,
             "archive": [{"cell": list(k), "id": v[1], "score": v[0]}
                         for k, v in sorted(archive.items())], "lineage": lineage}
+    if advanced:
+        result["interventions"] = interventions(genome, holdout)
+    return result

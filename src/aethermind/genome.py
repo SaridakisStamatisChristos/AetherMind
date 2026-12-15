@@ -6,6 +6,7 @@ import math
 from random import Random
 
 OPS = ("tanh", "sum", "product", "gate", "leak", "oscillator")
+ADVANCED_OPS = OPS + ("attention", "accumulate", "selfread", "delta")
 INPUTS = 2
 MAX_NODES = 32
 
@@ -20,7 +21,7 @@ class Gene:
     bias: float
 
     def __post_init__(self):
-        if self.op not in OPS:
+        if self.op not in ADVANCED_OPS:
             raise ValueError("unknown primitive")
         if type(self.a) is not int or type(self.b) is not int:
             raise ValueError("sources must be integer indices")
@@ -92,25 +93,35 @@ class Mind:
                     p = (1 + math.tanh(g.bias)) / 2
                     v = p * self.state[i] + (1 - p) * math.tanh(a + b)
                 case "oscillator": v = math.sin(z)
+                case "attention":
+                    p = (1 + math.tanh(self.state[i] + g.bias)) / 2
+                    v = p * math.tanh(a) + (1 - p) * math.tanh(b)
+                case "accumulate":
+                    v = self.state[i] + math.tanh(a + g.bias) * (1 + math.tanh(b)) / 2
+                case "selfread":
+                    y, c = (self.state[j - INPUTS] for j in self.genome.outputs)
+                    v = math.tanh(g.wa * y + g.wb * c + g.bias)
+                case "delta":
+                    v = math.tanh(z - self.state[i])
                 case _: raise AssertionError("validated op")
             nxt.append(clip(v))
         self.state = tuple(nxt)
         return tuple(self.state[i - INPUTS] for i in self.genome.outputs)
 
 
-def random_gene(rng: Random, n: int):
-    return Gene(rng.choice(OPS), rng.randrange(n), rng.randrange(n),
+def random_gene(rng: Random, n: int, ops=OPS):
+    return Gene(rng.choice(ops), rng.randrange(n), rng.randrange(n),
                 *(rng.uniform(-2, 2) for _ in range(3)))
 
 
-def genesis(rng: Random, n=4):
+def genesis(rng: Random, n=4, *, ops=OPS):
     if not 1 <= n <= MAX_NODES:
         raise ValueError("invalid node count")
-    return Genome(tuple(random_gene(rng, n + INPUTS) for _ in range(n)),
+    return Genome(tuple(random_gene(rng, n + INPUTS, ops) for _ in range(n)),
                   tuple(rng.randrange(INPUTS, n + INPUTS) for _ in range(2)))
 
 
-def mutate(parent: Genome, rng: Random, strategy="mixed"):
+def mutate(parent: Genome, rng: Random, strategy="mixed", *, ops=OPS):
     nodes, outputs = list(parent.nodes), list(parent.outputs)
     n = len(nodes) + INPUTS
     modes = {"mixed": ("grow", "rewire", "perturb", "output", "shrink"),
@@ -120,7 +131,7 @@ def mutate(parent: Genome, rng: Random, strategy="mixed"):
     i = rng.randrange(len(nodes))
     g = nodes[i]
     if mode == "grow" and len(nodes) < MAX_NODES:
-        nodes.append(random_gene(rng, n + 1))
+        nodes.append(random_gene(rng, n + 1, ops))
         outputs[rng.randrange(2)] = n
     elif mode == "shrink" and len(nodes) > 1:
         removed = i + INPUTS
@@ -131,7 +142,7 @@ def mutate(parent: Genome, rng: Random, strategy="mixed"):
         outputs = [rng.randrange(INPUTS, n - 1) if j == removed else j - (j > removed)
                    for j in outputs]
     elif mode == "rewire":
-        nodes[i] = random_gene(rng, n)
+        nodes[i] = random_gene(rng, n, ops)
     elif mode == "output":
         outputs[rng.randrange(2)] = rng.randrange(INPUTS, n)
     else:

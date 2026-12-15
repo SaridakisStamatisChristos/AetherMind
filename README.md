@@ -22,6 +22,13 @@ The JSON archive includes every candidate genome, generation, parent identities,
 
 Checkpoint state includes the next population and PRNG state. Discovery files now use a versioned integrity envelope; the prior result fields are under payload.result. See [checkpoint protocol](docs/CHECKPOINT_PROTOCOL.md) for limitations.
 
+## Advanced cognitive profile
+
+    aethermind awaken --profile advanced --seed 42 --population 24 --generations 12
+    aethermind verify results/discovery.json --replay
+
+Adds state-dependent attention, gated integration, output feedback and local state differences, with four partially observable tasks and paired memory/feedback/node interventions. See [experimental contract](docs/ADVANCED_COGNITION.md).
+
 ## Research design
 
 Synchronous recurrent graphs contain sum, product, tanh, gating, leaky memory and oscillatory primitives. Mutation changes topology, operations and weights. Recombination maps donor edges into the recipient graph. Selection uses performance, calibration, parsimony and a two-dimensional behavioral archive. The adaptive operator scheduler estimates improvement frequencies with smoothing; it is not an unrestricted self-modifying agent.
@@ -37,4 +44,4 @@ The four initial tasks are delayed recall, conditional transformation, running p
 - E: multi-seed matched-budget baseline and ablation campaign.
 - F: independent scientific qualification, packaging and release.
 
-A–C are implemented; D–F are not complete. CI status must be checked before promotion. Original specification preserved separately; no license selected yet.
+A–D are implemented; E–F are not complete. CI status must be checked before promotion. Original specification preserved separately; no license selected yet.

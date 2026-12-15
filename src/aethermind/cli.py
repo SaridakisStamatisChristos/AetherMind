@@ -36,6 +36,7 @@ def main():
     awaken.add_argument("--episode-count", type=int, default=4)
     awaken.add_argument("--length", type=int, default=24)
     awaken.add_argument("--fixed-strategy", action="store_true")
+    awaken.add_argument("--profile", choices=["classic", "advanced"], default="classic")
     resume = commands.add_parser("resume")
     resume.add_argument("source")
     for command in (awaken, resume):
@@ -60,7 +61,7 @@ def main():
                 raise ValueError("resume source and discovery output must differ")
         else:
             config = Config(args.seed, args.population, args.generations,
-                            args.episode_count, args.length)
+                            args.episode_count, args.length, args.profile)
             adaptive = not args.fixed_strategy
             checkpoint = args.checkpoint
         if checkpoint and Path(checkpoint).resolve() == Path(args.output).resolve():
