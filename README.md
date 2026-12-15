@@ -69,3 +69,9 @@ The four initial tasks are delayed recall, conditional transformation, running p
 - F: independent scientific qualification, packaging and release.
 
 A–F source release candidate v1.0.0rc1 passed all seven CI jobs. Historical and follow-up numerical evidence is preserved; final licensing and release approval remain pending. Original specification preserved separately.
+
+## Experimental modular cognition (research branch only)
+
+    python -m aethermind.modular_research
+
+Two recurrent modules, evolvable routing, external registers, internal cycles and task-specialist search, with four matched-candidate-budget comparators. See [G1 protocol](docs/MODULAR_RESEARCH.md). The qualified release-candidate branch is unchanged.
