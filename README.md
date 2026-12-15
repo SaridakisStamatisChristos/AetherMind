@@ -79,3 +79,5 @@ Two recurrent modules, evolvable routing, external registers, internal cycles an
 G2 adds [recoverable method-level experiments and isolated capacity witnesses](docs/G2_RECOVERY_CAPACITY.md).
 
 G3 adds [progressive environmental curricula](docs/G3_CURRICULUM.md), with adaptive, scheduled and static training controls.
+
+G4 adds [factorial evolutionary exploration](docs/G4_EXPLORATION.md): epsilon lexicase and less destructive variation, with unchanged full-difficulty controls.
