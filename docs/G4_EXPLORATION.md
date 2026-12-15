@@ -9,7 +9,7 @@ Four methods: original G1 modular search (direct call); lexicase only; local-var
     python -m aethermind.exploration
     python -m aethermind.exploration --verify results/exploration.json
 
-Full traces and runtime fingerprint are retained. The standalone runner does not yet support incremental checkpoints. G3 outcome is not assumed; G4 intentionally uses the unchanged full-difficulty environment to isolate search factors. G5 will investigate compute-matched budgets; G6 will investigate held-out distribution shifts.
+Full traces and runtime fingerprint are retained. The standalone runner has full replay; shared method-boundary recovery is available through research_recovery. G3 outcome is not assumed; G4 intentionally uses the unchanged full-difficulty environment to isolate search factors. G5 will investigate compute-matched budgets; G6 will investigate held-out distribution shifts.
 
 ## Observed G4 result
 

@@ -23,6 +23,11 @@ jobs:
       - run: python -c "import pathlib, subprocess, sys; w = list(pathlib.Path('dist').glob('aethermind-*.whl')); assert len(w) == 1; subprocess.check_call([sys.executable, '-m', 'pip', 'install', str(w[0])])"
       - run: python -m pip check
       - run: aethermind --help
+      - run: aethermind-research --help
+      - run: aethermind-research run g6 --seeds 900 901 --population 4 --episode-count 1 --length 8 --budget 104 --checkpoint results/g6-state.json --stop-after 2
+      - run: aethermind-research verify results/g6-state.json
+      - run: aethermind-research resume results/g6-state.json --output results/g6-resumed.json
+      - run: aethermind-research verify results/g6-resumed.json
       - run: python -m unittest discover -s tests -v
       - run: python -m aethermind.diagnostics > results-control.json
       - run: python -m aethermind.capacity > results-capacity.json

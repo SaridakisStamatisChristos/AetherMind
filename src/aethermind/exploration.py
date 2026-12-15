@@ -154,10 +154,11 @@ def search(cfg, seed, method):
             "training_memory_slot_updates": sum(r["metrics"]["memory_slot_updates"] for r in lineage)}
 
 
-def experiment(cfg):
+def experiment(cfg, *, executor=None):
+    execute = search if executor is None else executor
     rows = []
     for seed in cfg.seeds:
-        methods = {m: search(cfg, seed, m) for m in METHODS}
+        methods = {m: execute(cfg, seed, m) for m in METHODS}
         initial = [r["id"] for r in methods["baseline"]["lineage"][:cfg.population]]
         for result in methods.values():
             if result["candidate_evaluations"] != cfg.population * cfg.generations:

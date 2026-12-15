@@ -161,10 +161,11 @@ def search(cfg, seed, method):
 
 
 
-def experiment(cfg):
+def experiment(cfg, *, executor=None):
+    execute = search if executor is None else executor
     rows = []
     for seed in cfg.seeds:
-        methods = {m: search(cfg, seed, m) for m in METHODS}
+        methods = {m: execute(cfg, seed, m) for m in METHODS}
         common = [r["id"] for r in methods["static"]["lineage"][:cfg.population]]
         for result in methods.values():
             if result["candidate_evaluations"] != cfg.population * cfg.generations:

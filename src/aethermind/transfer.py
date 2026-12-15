@@ -162,11 +162,12 @@ def transfer(result, suites, method):
             "switch_delta": scores["switch_continuous"]["mean"] - scores["switch_reset"]["mean"]}
 
 
-def experiment(cfg):
+def experiment(cfg, *, executor=None):
+    execute = search if executor is None else executor
     rows = []
     for seed in cfg.seeds:
         # All selections complete before construction of the shifted suites.
-        training = {m: search(cfg, seed, m) for m in METHODS}
+        training = {m: execute(cfg, seed, m) for m in METHODS}
         suites = worlds(cfg, seed)
         suite_hashes = {w: sha256(canonical([[[ep.task, ep.inputs, ep.targets] for ep in group]
                          for group in suites[w]] if w.startswith("switch") else

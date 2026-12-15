@@ -85,3 +85,7 @@ G4 adds [factorial evolutionary exploration](docs/G4_EXPLORATION.md): epsilon le
 G5 adds [hard compute-budget research](docs/G5_COMPUTE.md), separating architecture search gains from extra runtime node and memory updates.
 
 G6 adds [frozen-genome transfer experiments](docs/G6_TRANSFER.md), including distribution shifts and controlled task switching without state reset.
+
+## Extended qualification and recovery
+
+The full G1–G6 predecessor passed 12 CI jobs. See [scientific synthesis and release boundaries](docs/EXTENDED_QUALIFICATION.md) and [G6 evidence](evidence/g6-transfer-summary.json). The extended candidate is version 1.1.0rc1, pending its own qualification. Shared recovery: `python -m aethermind.research_recovery run g6 --checkpoint results/g6-state.json`.

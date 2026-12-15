@@ -169,10 +169,11 @@ def search(cfg, seed, method):
             "first_unaffordable": rejected}
 
 
-def experiment(cfg):
+def experiment(cfg, *, executor=None):
+    execute = search if executor is None else executor
     rows = []
     for seed in cfg.seeds:
-        methods = {m: search(cfg, seed, m) for m in METHODS}
+        methods = {m: execute(cfg, seed, m) for m in METHODS}
         for method, result in methods.items():
             if not (result["spent"] <= cfg.compute_cap and
                     0 <= result["unused"] < result["first_unaffordable"]["cost"] <=

@@ -1,0 +1,435 @@
+{
+  "schema": 1,
+  "source_commit": "165bd05f3814e06a76c4438c02559d4774d6eee7",
+  "run_id": 49507571184,
+  "job_id": 152413588444,
+  "artifact_id": 16862688969,
+  "artifact_digest": "sha256:bd8b78e0c4426616de1397c6827189c9c71e29b4ba5347e752752abe760636ec",
+  "artifact_expires_at": "2027-03-15T09:25:50Z",
+  "config": {
+    "seeds": [
+      900,
+      901,
+      902,
+      903,
+      904,
+      905,
+      906,
+      907
+    ],
+    "population": 24,
+    "episode_count": 4,
+    "length": 24,
+    "budget": 4096
+  },
+  "replay": "verified",
+  "compute_cap": 1572864,
+  "summary": {
+    "flat_random": {
+      "world_means": {
+        "in_distribution": 0.7552952866804612,
+        "long_horizon": 0.7520857749718677,
+        "dynamics_shift": 0.7340213572646557,
+        "sensor_shift": 0.754734786833731,
+        "combined_shift": 0.7258420323914588,
+        "switch_reset": 0.7552952866804612,
+        "switch_continuous": 0.7433364268874314
+      },
+      "world_accuracy": {
+        "in_distribution": 0.046547900379016134,
+        "long_horizon": 0.08860970681403352,
+        "dynamics_shift": 0.030312341760542677,
+        "sensor_shift": 0.03873614144228077,
+        "combined_shift": 0.06644435593212043,
+        "switch_reset": 0.046547900379016134,
+        "switch_continuous": 0.1043465118634159
+      },
+      "world_task_means": {
+        "in_distribution": {
+          "cue_recall": 0.7542024776425377,
+          "context_switch": 0.7359297376528959,
+          "interval": 0.7447180479645202,
+          "hidden_signal": 0.7863308834618911
+        },
+        "long_horizon": {
+          "cue_recall": 0.7591610019097945,
+          "context_switch": 0.7273935011844542,
+          "interval": 0.7362163103138135,
+          "hidden_signal": 0.7855722864794084
+        },
+        "dynamics_shift": {
+          "cue_recall": 0.7566895521059108,
+          "context_switch": 0.7357735468704543,
+          "interval": 0.6957080497182534,
+          "hidden_signal": 0.7479142803640043
+        },
+        "sensor_shift": {
+          "cue_recall": 0.7546848405051565,
+          "context_switch": 0.7369854443378863,
+          "interval": 0.7487910168648885,
+          "hidden_signal": 0.7784778456269925
+        },
+        "combined_shift": {
+          "cue_recall": 0.7608783124307632,
+          "context_switch": 0.72574223766578,
+          "interval": 0.6841750518009331,
+          "hidden_signal": 0.7325725276683591
+        },
+        "switch_reset": {
+          "cue_recall": 0.7542024776425377,
+          "context_switch": 0.7359297376528959,
+          "interval": 0.7447180479645202,
+          "hidden_signal": 0.7863308834618911
+        },
+        "switch_continuous": {
+          "cue_recall": 0.7355186922170828,
+          "context_switch": 0.7355309595138052,
+          "interval": 0.7252720405618625,
+          "hidden_signal": 0.7770240152569751
+        }
+      },
+      "ood_mean": 0.742004075669829,
+      "mean_worst_ood": 0.7181312716419559,
+      "mean_switch_delta": -0.01195885979302981,
+      "wins_over_zero_all_ood": 1
+    },
+    "flat_evolution": {
+      "world_means": {
+        "in_distribution": 0.7563977500879366,
+        "long_horizon": 0.7518483942467552,
+        "dynamics_shift": 0.7366096545663732,
+        "sensor_shift": 0.7510207442697773,
+        "combined_shift": 0.7220918555249525,
+        "switch_reset": 0.7563977500879366,
+        "switch_continuous": 0.7485431629605694
+      },
+      "world_accuracy": {
+        "in_distribution": 0.054134092127803075,
+        "long_horizon": 0.06754180871987901,
+        "dynamics_shift": 0.029848718513622675,
+        "sensor_shift": 0.0587054696518869,
+        "combined_shift": 0.05040063144468734,
+        "switch_reset": 0.054134092127803075,
+        "switch_continuous": 0.09745142757346893
+      },
+      "world_task_means": {
+        "in_distribution": {
+          "cue_recall": 0.7592597704722318,
+          "context_switch": 0.7390538317784481,
+          "interval": 0.7433439954506017,
+          "hidden_signal": 0.783933402650465
+        },
+        "long_horizon": {
+          "cue_recall": 0.7612856062058204,
+          "context_switch": 0.7399125239223164,
+          "interval": 0.7276941863505487,
+          "hidden_signal": 0.7785012605083355
+        },
+        "dynamics_shift": {
+          "cue_recall": 0.7605117293497407,
+          "context_switch": 0.7410382528554195,
+          "interval": 0.6992120589938791,
+          "hidden_signal": 0.7456765770664536
+        },
+        "sensor_shift": {
+          "cue_recall": 0.7527264466017808,
+          "context_switch": 0.7374996616216423,
+          "interval": 0.7469611006762668,
+          "hidden_signal": 0.7668957681794191
+        },
+        "combined_shift": {
+          "cue_recall": 0.7403278843852854,
+          "context_switch": 0.7299427416978316,
+          "interval": 0.6784289189184088,
+          "hidden_signal": 0.7396678770982839
+        },
+        "switch_reset": {
+          "cue_recall": 0.7592597704722318,
+          "context_switch": 0.7390538317784481,
+          "interval": 0.7433439954506017,
+          "hidden_signal": 0.783933402650465
+        },
+        "switch_continuous": {
+          "cue_recall": 0.741242458163275,
+          "context_switch": 0.7304740922002128,
+          "interval": 0.7419127110523362,
+          "hidden_signal": 0.7805433904264538
+        }
+      },
+      "ood_mean": 0.7420227623136855,
+      "mean_worst_ood": 0.7177428301094757,
+      "mean_switch_delta": -0.007854587127367169,
+      "wins_over_zero_all_ood": 0
+    },
+    "modular_random": {
+      "world_means": {
+        "in_distribution": 0.753800595728383,
+        "long_horizon": 0.7501278109615073,
+        "dynamics_shift": 0.7509082021711478,
+        "sensor_shift": 0.7463499630291932,
+        "combined_shift": 0.7404247097268843,
+        "switch_reset": 0.753800595728383,
+        "switch_continuous": 0.752144273747769
+      },
+      "world_accuracy": {
+        "in_distribution": 0.0039548657969710604,
+        "long_horizon": 0.002333425162623636,
+        "dynamics_shift": 0.0011061946902654867,
+        "sensor_shift": 0.013917004048582995,
+        "combined_shift": 0.03818681318681319,
+        "switch_reset": 0.0039548657969710604,
+        "switch_continuous": 0.004957639826060878
+      },
+      "world_task_means": {
+        "in_distribution": {
+          "cue_recall": 0.7544483062246092,
+          "context_switch": 0.7478976962377266,
+          "interval": 0.7465416631153728,
+          "hidden_signal": 0.7663147173358231
+        },
+        "long_horizon": {
+          "cue_recall": 0.7522776920403934,
+          "context_switch": 0.743173207439823,
+          "interval": 0.7385900165661322,
+          "hidden_signal": 0.7664703277996804
+        },
+        "dynamics_shift": {
+          "cue_recall": 0.7665649796315139,
+          "context_switch": 0.7458761789606126,
+          "interval": 0.7385744527211855,
+          "hidden_signal": 0.7526171973712792
+        },
+        "sensor_shift": {
+          "cue_recall": 0.7508483817066259,
+          "context_switch": 0.7432201961678027,
+          "interval": 0.7415389833665484,
+          "hidden_signal": 0.7497922908757955
+        },
+        "combined_shift": {
+          "cue_recall": 0.7486242370226724,
+          "context_switch": 0.737269106694528,
+          "interval": 0.7369772169893862,
+          "hidden_signal": 0.7388282782009505
+        },
+        "switch_reset": {
+          "cue_recall": 0.7544483062246092,
+          "context_switch": 0.7478976962377266,
+          "interval": 0.7465416631153728,
+          "hidden_signal": 0.7663147173358231
+        },
+        "switch_continuous": {
+          "cue_recall": 0.7523826196772755,
+          "context_switch": 0.7470337705228673,
+          "interval": 0.7435879963181571,
+          "hidden_signal": 0.7655727084727761
+        }
+      },
+      "ood_mean": 0.7479909919273002,
+      "mean_worst_ood": 0.7381931322680751,
+      "mean_switch_delta": -0.0016563219806139395,
+      "wins_over_zero_all_ood": 2
+    },
+    "modular_evolution": {
+      "world_means": {
+        "in_distribution": 0.7527734858797974,
+        "long_horizon": 0.7534099992856091,
+        "dynamics_shift": 0.7456504835819728,
+        "sensor_shift": 0.7519519372953132,
+        "combined_shift": 0.7428144576798623,
+        "switch_reset": 0.7527734858797974,
+        "switch_continuous": 0.7533044588465159
+      },
+      "world_accuracy": {
+        "in_distribution": 0.028936604331341174,
+        "long_horizon": 0.028514229930517776,
+        "dynamics_shift": 0.016513973797629374,
+        "sensor_shift": 0.010777745646166698,
+        "combined_shift": 0.0034363376425118435,
+        "switch_reset": 0.028936604331341174,
+        "switch_continuous": 0.026300848274532485
+      },
+      "world_task_means": {
+        "in_distribution": {
+          "cue_recall": 0.7533349194782688,
+          "context_switch": 0.7512476103079417,
+          "interval": 0.749824246040023,
+          "hidden_signal": 0.7566871676929563
+        },
+        "long_horizon": {
+          "cue_recall": 0.7574533532391394,
+          "context_switch": 0.7461957523466866,
+          "interval": 0.7473773001328459,
+          "hidden_signal": 0.7626135914237646
+        },
+        "dynamics_shift": {
+          "cue_recall": 0.7520157661092063,
+          "context_switch": 0.7453425615286181,
+          "interval": 0.7375412734935728,
+          "hidden_signal": 0.7477023331964942
+        },
+        "sensor_shift": {
+          "cue_recall": 0.7501514013973767,
+          "context_switch": 0.7483490665925674,
+          "interval": 0.754357966315632,
+          "hidden_signal": 0.7549493148756767
+        },
+        "combined_shift": {
+          "cue_recall": 0.7474941010669947,
+          "context_switch": 0.7455334359034853,
+          "interval": 0.7354666113766153,
+          "hidden_signal": 0.7427636823723541
+        },
+        "switch_reset": {
+          "cue_recall": 0.7533349194782688,
+          "context_switch": 0.7512476103079417,
+          "interval": 0.749824246040023,
+          "hidden_signal": 0.7566871676929563
+        },
+        "switch_continuous": {
+          "cue_recall": 0.7517161391415449,
+          "context_switch": 0.7512346209785338,
+          "interval": 0.7469854882149863,
+          "hidden_signal": 0.7632815870509982
+        }
+      },
+      "ood_mean": 0.7494262673378547,
+      "mean_worst_ood": 0.7418902438905242,
+      "mean_switch_delta": 0.0005309729667183627,
+      "wins_over_zero_all_ood": 0
+    },
+    "modular_combined": {
+      "world_means": {
+        "in_distribution": 0.7497125735292832,
+        "long_horizon": 0.7478914881156767,
+        "dynamics_shift": 0.7485369755978587,
+        "sensor_shift": 0.7487217107676812,
+        "combined_shift": 0.7413874502945004,
+        "switch_reset": 0.7497125735292832,
+        "switch_continuous": 0.7500649601455182
+      },
+      "world_accuracy": {
+        "in_distribution": 0.014187168111850508,
+        "long_horizon": 0.021294014787806594,
+        "dynamics_shift": 0.0163704523107178,
+        "sensor_shift": 0.01634234052564361,
+        "combined_shift": 0.02020256709479422,
+        "switch_reset": 0.014187168111850508,
+        "switch_continuous": 0.011267392619479734
+      },
+      "world_task_means": {
+        "in_distribution": {
+          "cue_recall": 0.7520172855042265,
+          "context_switch": 0.7487063746487411,
+          "interval": 0.7529887362388645,
+          "hidden_signal": 0.7451378977253007
+        },
+        "long_horizon": {
+          "cue_recall": 0.7480227740470002,
+          "context_switch": 0.7461900163965214,
+          "interval": 0.7505654228259331,
+          "hidden_signal": 0.7467877391932524
+        },
+        "dynamics_shift": {
+          "cue_recall": 0.7589925537057243,
+          "context_switch": 0.747428460654885,
+          "interval": 0.7445028691959107,
+          "hidden_signal": 0.743224018834915
+        },
+        "sensor_shift": {
+          "cue_recall": 0.7500521509145825,
+          "context_switch": 0.7466362632941488,
+          "interval": 0.7546892208928443,
+          "hidden_signal": 0.7435092079691493
+        },
+        "combined_shift": {
+          "cue_recall": 0.7498800646861129,
+          "context_switch": 0.7436357852555551,
+          "interval": 0.7374581375558378,
+          "hidden_signal": 0.7345758136804956
+        },
+        "switch_reset": {
+          "cue_recall": 0.7520172855042265,
+          "context_switch": 0.7487063746487411,
+          "interval": 0.7529887362388645,
+          "hidden_signal": 0.7451378977253007
+        },
+        "switch_continuous": {
+          "cue_recall": 0.7516349140284444,
+          "context_switch": 0.749044164677004,
+          "interval": 0.7517445987100679,
+          "hidden_signal": 0.7478361631665562
+        }
+      },
+      "ood_mean": 0.7473205169842471,
+      "mean_worst_ood": 0.7407560806521288,
+      "mean_switch_delta": 0.00035238661623489265,
+      "wins_over_zero_all_ood": 1
+    }
+  },
+  "versus_flat_evolution": {
+    "flat_random": {
+      "mean_delta": -0.000018686643856610785,
+      "wins": 4,
+      "losses": 4,
+      "ties": 0,
+      "paired_deltas": [
+        -0.015821366602034148,
+        0.03194241957192123,
+        -0.039392828176270545,
+        -0.002947623041682501,
+        -0.0008155245747195616,
+        0.014070350640044027,
+        0.0004698687320708883,
+        0.012345210299817722
+      ]
+    },
+    "modular_random": {
+      "mean_delta": 0.0059682296136147756,
+      "wins": 5,
+      "losses": 3,
+      "ties": 0,
+      "paired_deltas": [
+        -0.007616630116237144,
+        0.0037141042010795378,
+        0.0038550030353113884,
+        0.00881962328147734,
+        -0.006666476760542439,
+        0.012117077209210403,
+        -0.00041173889750734105,
+        0.03393487495612646
+      ]
+    },
+    "modular_evolution": {
+      "mean_delta": 0.007403505024169144,
+      "wins": 3,
+      "losses": 5,
+      "ties": 0,
+      "paired_deltas": [
+        -0.00823678048533405,
+        0.036224639439551565,
+        -0.002600678433897108,
+        0.014406106823575904,
+        -0.001588485694042574,
+        -0.0016079083677179584,
+        -0.010179094559272905,
+        0.032810241470490276
+      ]
+    },
+    "modular_combined": {
+      "mean_delta": 0.005297754670561539,
+      "wins": 3,
+      "losses": 5,
+      "ties": 0,
+      "paired_deltas": [
+        -0.009829622337720112,
+        0.031246832948433445,
+        -0.003062958623013756,
+        -0.0051156320848626535,
+        -0.0018940782804394152,
+        0.0029047252845796345,
+        -0.00014260782284070128,
+        0.028275378280355867
+      ]
+    }
+  }
+}
