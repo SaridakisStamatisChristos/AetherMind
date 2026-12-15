@@ -110,3 +110,48 @@ AM_EXPORT int am_trace(
     }
     return 0;
 }
+
+// ABI 1 extension: padded candidate descriptors and shared episode inputs.
+// Each candidate owns 40 spec ints, 768 gene ints/coefficients, 16 write
+// ints and two output ints. Each episode starts from a zero state.
+// The explicit lengths are checked before any buffer indexing.
+AM_EXPORT int am_trace_batch(
+    std::size_t candidates, std::size_t episodes,
+    const int* headers, std::size_t headers_len,
+    const int* specs, std::size_t specs_len,
+    const int* genes, std::size_t genes_len,
+    const double* coeff, std::size_t coeff_len,
+    const int* writes, std::size_t writes_len,
+    const int* outputs, std::size_t outputs_len,
+    const int* lengths, std::size_t lengths_len,
+    const double* inputs, std::size_t inputs_len,
+    double* trace, std::size_t trace_len) noexcept {
+    if (candidates < 1 || candidates > 32 || episodes < 1 || episodes > 512 ||
+        !headers || !specs || !genes || !coeff || !writes || !outputs ||
+        !lengths || !inputs || !trace ||
+        headers_len != 4*candidates || specs_len != 40*candidates ||
+        genes_len != 768*candidates || coeff_len != 768*candidates ||
+        writes_len != 16*candidates || outputs_len != 2*candidates ||
+        lengths_len != episodes) return 10;
+    std::size_t steps = 0;
+    for (std::size_t e=0; e<episodes; ++e) {
+        if (lengths[e]<1 || lengths[e]>1048576) return 11;
+        steps += static_cast<std::size_t>(lengths[e]);
+        if (steps>1048576) return 11;
+    }
+    if (inputs_len != 2*steps || candidates*steps>1048576 ||
+        trace_len != 2*candidates*steps) return 12;
+    for (std::size_t c=0; c<candidates; ++c) {
+        const int* h=headers+4*c;
+        std::size_t offset=0;
+        for (std::size_t e=0; e<episodes; ++e) {
+            const auto n=static_cast<std::size_t>(lengths[e]);
+            const int status=am_trace(h[0],h[1],h[2],h[3],
+                specs+40*c,genes+768*c,coeff+768*c,writes+16*c,outputs+2*c,
+                n,inputs+2*offset,trace+2*(c*steps+offset));
+            if (status) return status;
+            offset+=n;
+        }
+    }
+    return 0;
+}

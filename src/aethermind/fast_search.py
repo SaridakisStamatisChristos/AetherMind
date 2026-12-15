@@ -51,13 +51,11 @@ def backend(path, expected_digest):
     return native
 
 
-def evaluate(genome, suite, native_path=None, digest=None):
-    trace = reference_trace if native_path is None else backend(native_path,digest).trace
+def score_traces(genome, suite, traces):
     losses = {t:[] for t in TASKS}
     confidence, correctness = [], []
     steps = 0
-    for ep in suite:
-        values = trace(genome,ep.inputs)
+    for ep,values in zip(suite,traces,strict=True):
         steps += len(values)
         for (y,c), target in zip(values,ep.targets,strict=True):
             if target is not None:
@@ -69,6 +67,32 @@ def evaluate(genome, suite, native_path=None, digest=None):
             "brier":mean((p-y)**2 for p,y in zip(confidence,correctness,strict=True)),
             "node_steps":steps*genome.cycles*sum(len(g.nodes) for g in genome.modules),
             "memory_slot_updates":steps*len(genome.writes)}
+
+
+def evaluate(genome, suite, native_path=None, digest=None):
+    trace = reference_trace if native_path is None else backend(native_path,digest).trace
+    return score_traces(genome,suite,(trace(genome,ep.inputs) for ep in suite))
+
+
+def batch_worker(args):
+    records,suite,path,digest=args
+    gs=tuple(Architecture.from_record(r) for r in records)
+    traces=backend(path,digest).trace_many(gs,tuple(ep.inputs for ep in suite))
+    return [score_traces(g,suite,t) for g,t in zip(gs,traces,strict=True)]
+
+
+def evaluate_missing(missing,suite,path,digest,executor,batch_size):
+    if path is None or batch_size==1:
+        args=[(r["genome"],suite,path,digest) for r in missing]
+        yield from (map(worker,args) if executor is None else executor.map(worker,args))
+        return
+    steps=sum(len(ep.inputs) for ep in suite)
+    # Bound output allocation even for the largest permitted episode suites.
+    size=min(batch_size,1048576//steps)
+    args=[([r["genome"] for r in missing[i:i+size]],suite,path,digest)
+          for i in range(0,len(missing),size)]
+    for batch in (map(batch_worker,args) if executor is None else executor.map(batch_worker,args)):
+        yield from batch
 
 
 def worker(args):
@@ -170,9 +194,11 @@ def propose(cfg,generation,state):
     return rows
 
 
-def run(cfg, database, *, native_path=None, workers=1, stop_after=None):
+def run(cfg, database, *, native_path=None, workers=1, stop_after=None, batch_size=8):
     if type(workers) is not int or not 1<=workers<=64:
         raise ValueError("workers outside [1,64]")
+    if type(batch_size) is not int or not 1<=batch_size<=32:
+        raise ValueError("batch size outside [1,32]")
     total=cfg.population*cfg.generations
     if stop_after is not None and (type(stop_after) is not int or not 1<=stop_after<=total):
         raise ValueError("invalid stop boundary")
@@ -194,8 +220,7 @@ def run(cfg, database, *, native_path=None, workers=1, stop_after=None):
                 journal.stage(generation,proposals)
                 saved=journal.rows(generation)
                 missing=[r for r in saved if r["metrics"] is None][:target-count]
-                args=[(r["genome"],suite,path,digest) for r in missing]
-                metrics=map(worker,args) if executor is None else executor.map(worker,args)
+                metrics=evaluate_missing(missing,suite,path,digest,executor,batch_size)
                 for row,value in zip(missing,metrics,strict=True):
                     journal.commit(row["ordinal"],value)
                     count+=1
@@ -265,6 +290,7 @@ def main():
     parser.add_argument("database")
     parser.add_argument("--native",help="trusted local native shared library")
     parser.add_argument("--workers",type=int,default=1)
+    parser.add_argument("--batch-size",type=int,default=8)
     parser.add_argument("--seed",type=int,default=1000)
     parser.add_argument("--population",type=int,default=32)
     parser.add_argument("--generations",type=int,default=30)
@@ -279,7 +305,7 @@ def main():
     if args.output and Path(args.output).resolve()==Path(args.database).resolve():
         parser.error("output and database must differ")
     result=(verify(cfg,args.database,native_path=args.native,workers=args.workers) if args.verify else
-            run(cfg,args.database,native_path=args.native,workers=args.workers,stop_after=args.stop_after))
+            run(cfg,args.database,native_path=args.native,workers=args.workers,stop_after=args.stop_after,batch_size=args.batch_size))
     if args.output:
         publish(args.output,"discovery",{"runtime":identity(cfg,args.native),"result":result})
     print(json.dumps(result,indent=2))
