@@ -1,0 +1,5 @@
+# H7 — end-to-end performance qualification
+
+Measure complete search including proposal generation, worker startup, input preparation, numerical evaluation, scoring, SQLite commits, recovery bookkeeping and final holdout. Three repetitions of 192 candidates per mode, same config and seed. Compare Python serial/processes and native single/batches/threads (1, 2, 4 workers). Same-backend result and journal identities must match exactly. Cross-backend evolutionary trajectories may diverge due to floating-point differences; the native trace/metric differential tests cover numerical parity separately. Do not equate equal candidate budgets with equal physical work if trajectories diverge.
+
+Stress workload: 512 candidates per generation, four generations, pause after 777 committed candidates, resume with different worker and batch counts, replay entire ledger. Measure journal bytes and elapsed time. No speedup threshold is imposed on shared CI runners; report observed timings and limitations, including SQLite overhead. 2,048-candidate stress does not establish unbounded scale or 100,000-candidate throughput.
