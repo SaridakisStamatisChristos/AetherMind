@@ -41,7 +41,9 @@ jobs:
         with:
           python-version: '3.14'
       - run: python -m pip install . coverage==7.10.7
-      - run: python -m coverage run --branch --source=aethermind -m unittest discover -s tests -v
+      - run: cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/native --config Release
+      - run: AETHERMIND_TEST_NATIVE="$PWD/build/native/libaethermind_native.so" python -m coverage run --branch --source=aethermind -m unittest discover -s tests -v
       - run: python -m coverage report -m
       - run: python -m coverage json -o coverage.json
       - run: python tools/mutation_probe.py > mutation-results.json

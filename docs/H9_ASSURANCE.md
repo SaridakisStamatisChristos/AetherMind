@@ -1,0 +1,3 @@
+# H9 — measured coverage and fault detection
+
+Exercise historical and new CLI success/error paths directly under coverage, add invalid architecture and execution contract tests, and detect resealed false metrics by replay. Coverage now loads the native library on Linux so native Python wrappers and native-only tests execute. Child processes are not automatically included in the coverage report; C++ coverage is separate. Expand the targeted mutation suite for cap equality, ordered commits, contiguous-prefix checks, exact replay and route validation. The intended target is 95% coverage, not a claimed result or a reason to exclude difficult code. Report actual coverage and mutation results; do not treat a small targeted mutation set as a whole-program score.

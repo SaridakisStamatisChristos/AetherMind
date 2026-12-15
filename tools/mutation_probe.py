@@ -15,6 +15,11 @@ MUTANTS=(
     ("architecture.py","return 2+new_n+slot if slot < slots","return 2+old_n+slot if slot < slots","test_architecture.py"),
     ("evidence_store.py","if sha256(raw).hexdigest() != digest:","if False:","test_fast_search.py"),
     ("fast_search.py",'if self.architecture not in ("flat","flexible"):','if False:','test_fast_search.py'),
+    ("fast_search.py","if spent+units>cfg.compute_cap:","if spent+units>=cfg.compute_cap:","test_fast_budget.py"),
+    ("evidence_store.py","if pending is None or pending[0]!=ordinal:","if False:","test_journal_faults.py"),
+    ("evidence_store.py","or (done and last!=done-1):",":","test_journal_faults.py"),
+    ("fast_search.py","if actual!=expected:","if False:","test_engine_contracts.py"),
+    ("architecture.py","if not pairs(self.routes, len(self.modules), 2+n+len(self.writes)):","if False:","test_engine_contracts.py"),
 )
 # Third mutant deliberately tests configuration contract via a dedicated test.
 def main():
