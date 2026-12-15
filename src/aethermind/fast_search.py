@@ -352,8 +352,12 @@ def main():
     parser.add_argument("--output")
     args=parser.parse_args()
     cfg=SearchConfig(args.seed,args.population,args.generations,args.episode_count,args.length,args.architecture,args.compute_cap)
-    if args.output and Path(args.output).resolve()==Path(args.database).resolve():
-        parser.error("output and database must differ")
+    database=Path(args.database).resolve()
+    reserved={Path(str(database)+suffix).resolve() for suffix in ("",".lock","-wal","-shm","-journal")}
+    if args.output and Path(args.output).resolve() in reserved:
+        parser.error("output must not overwrite the database or its sidecars")
+    if args.verify and args.stop_after is not None:
+        parser.error("--stop-after is not valid with --verify")
     result=(verify(cfg,args.database,native_path=args.native,workers=args.workers) if args.verify else
             run(cfg,args.database,native_path=args.native,workers=args.workers,stop_after=args.stop_after,batch_size=args.batch_size))
     if args.output:

@@ -23,13 +23,18 @@ jobs:
       - run: python -m pip install .
       - run: cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build/native --config Release
+      - run: ctest --test-dir build/native -C Release --output-on-failure
       - run: python tools/native_qualification.py build/native
+      - run: python -m pip wheel . --no-deps --wheel-dir dist
+      - run: python tools/package_native.py --build build/native --dist dist --output results/native-candidate.zip
+      - run: python tools/package_native.py --verify --output results/native-candidate.zip
       - run: aethermind-fast --help
       - uses: actions/upload-artifact@v4
         with:
           name: native-${{ matrix.os }}-${{ matrix.python }}
           path: |
             results/native-qualification.json
+            results/native-candidate.zip
             build/native/**/aethermind_native.dll
             build/native/**/libaethermind_native.so
   coverage-and-mutation:
@@ -53,3 +58,30 @@ jobs:
           path: |
             coverage.json
             mutation-results.json
+  scaling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m pip install .
+      - run: cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/native --config Release
+      - run: python tools/scaling_qualification.py build/native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: end-to-end-scaling
+          path: results/scaling.json
+  native-sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S native -B build/sanitized -DCMAKE_BUILD_TYPE=Debug -DAETHERMIND_SANITIZE=ON
+      - run: cmake --build build/sanitized --target native_contract_tests
+      - run: ctest --test-dir build/sanitized --output-on-failure
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1

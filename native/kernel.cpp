@@ -22,7 +22,7 @@ struct Module {
 };
 }
 
-AM_EXPORT int am_abi_version() noexcept { return 1; }
+AM_EXPORT int am_abi_version() noexcept { return 2; }
 
 // Flat arrays avoid compiler-dependent struct layout. All lengths are explicit.
 // Caller owns valid, disjoint buffers of the indicated lengths.
@@ -111,7 +111,7 @@ AM_EXPORT int am_trace(
     return 0;
 }
 
-// ABI 1 extension: padded candidate descriptors and shared episode inputs.
+// ABI 2: padded candidate descriptors and shared episode inputs.
 // Each candidate owns 40 spec ints, 768 gene ints/coefficients, 16 write
 // ints and two output ints. Each episode starts from a zero state.
 // The explicit lengths are checked before any buffer indexing.

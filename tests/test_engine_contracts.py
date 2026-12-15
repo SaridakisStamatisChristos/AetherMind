@@ -103,3 +103,12 @@ class EngineContractTests(unittest.TestCase):
             invoke(research_recovery,"verify",out)
             with redirect_stderr(StringIO()),self.assertRaises(SystemExit):
                 invoke(research_recovery,"run","g5","--generations",4)
+
+    def test_reserved_output_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"run.db"
+            for suffix in (".lock","-wal","-shm","-journal"):
+                with redirect_stderr(StringIO()),self.assertRaises(SystemExit):
+                    invoke(fast_search,p,"--output",str(p)+suffix)
+            with redirect_stderr(StringIO()),self.assertRaises(SystemExit):
+                invoke(fast_search,p,"--verify","--stop-after",1)

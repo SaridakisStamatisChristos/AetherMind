@@ -93,3 +93,7 @@ The full G1–G6 predecessor passed 12 CI jobs. See [scientific synthesis and re
 ## Native engineering candidate
 
 Version 1.2.0rc1 adds an optional C++17 sequence kernel, variable topology, deterministic parallel search and candidate-level SQLite recovery. See [native engineering protocol](docs/NATIVE_ENGINEERING.md). Existing scientific experiments remain available and unchanged.
+
+## Final engineering candidate
+
+The H5–H10 successor adds native multi-candidate batching, a logical training compute cap, end-to-end scaling qualification, crash-tested storage, native-inclusive coverage and checksummed candidate bundles. See [campaign ledger](docs/H5_H10_LEDGER.md) and [release gate](docs/H10_RELEASE_GATE.md). Rebuild the ABI-2 native library before use. Historical references remain unchanged.

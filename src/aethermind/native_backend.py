@@ -13,7 +13,7 @@ def _load(path, digest):
     lib = CDLL(path)
     lib.am_abi_version.argtypes = []
     lib.am_abi_version.restype = c_int
-    if lib.am_abi_version() != 1:
+    if lib.am_abi_version() != 2:
         raise ValueError("unsupported native ABI")
     fn = lib.am_trace
     fn.argtypes = [c_int]*4 + [POINTER(c_int), POINTER(c_int), POINTER(c_double),
@@ -30,7 +30,7 @@ def _load(path, digest):
 
 def native_identity(path):
     p = Path(path).resolve(strict=True)
-    return {"abi": 1, "sha256": sha256(p.read_bytes()).hexdigest()}
+    return {"abi": 2, "sha256": sha256(p.read_bytes()).hexdigest()}
 
 
 class NativeBackend:

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aethermind"
-version = "1.2.0rc1"
+version = "1.2.0rc2"
 description = "Reproducible cognitive architecture discovery laboratory"
 requires-python = ">=3.13"
 readme = "README.md"
