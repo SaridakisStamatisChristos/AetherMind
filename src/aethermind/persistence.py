@@ -12,7 +12,7 @@ import platform
 import sys
 import tempfile
 
-KINDS = ("checkpoint", "discovery")
+KINDS = ("checkpoint", "discovery", "benchmark")
 
 
 def canonical(value):
@@ -29,7 +29,7 @@ def runtime_identity():
             "platform": platform.system(), "machine": platform.machine(),
             "libc": list(platform.libc_ver()),
             "sources": {name: sha256((root / name).read_bytes()).hexdigest()
-                        for name in ("genome.py", "tasks.py", "evolution.py", "persistence.py", "advanced.py")}}
+                        for name in ("genome.py", "tasks.py", "evolution.py", "persistence.py", "advanced.py", "benchmark.py")}}
 
 
 def seal(kind, payload):

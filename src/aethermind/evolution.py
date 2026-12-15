@@ -17,8 +17,11 @@ class Config:
     episode_count: int = 4
     length: int = 24
     profile: str = "classic"
+    restriction: str = "full"
 
     def __post_init__(self):
+        if self.restriction not in ("full", "fixed_topology", "classic_ops"):
+            raise ValueError("unknown search restriction")
         if self.profile not in ("classic", "advanced"):
             raise ValueError("unknown experiment profile")
         if not 4 <= self.population <= 512 or not 1 <= self.generations <= 1000:
@@ -120,7 +123,7 @@ def run(config: Config, *, adaptive=True, snapshot=None, checkpoint=None, stop_a
     advanced = config.profile == "advanced"
     suite = advanced_episodes if advanced else episodes
     measure = advanced_evaluate if advanced else evaluate
-    ops = ADVANCED_OPS if advanced else OPS
+    ops = ADVANCED_OPS if advanced and config.restriction != "classic_ops" else OPS
     train = suite(config.seed * 2, config.episode_count, config.length)
     # Test data is only consulted after selection terminates.
     archive, history, lineage = {}, [], []
@@ -166,7 +169,8 @@ def run(config: Config, *, adaptive=True, snapshot=None, checkpoint=None, stop_a
             while len(population) < config.population:
                 parent = rng.choice(elite if rng.random() < .75 else pool)
                 weights = [rewards[s][0] / rewards[s][1] + .1 for s in STRATEGIES]
-                strategy = rng.choices(STRATEGIES, weights=weights if adaptive else None)[0]
+                strategy = ("parametric" if config.restriction == "fixed_topology" else
+                            rng.choices(STRATEGIES, weights=weights if adaptive else None)[0])
                 ids = (parent[1],)
                 if strategy == "fusion":
                     donor = rng.choice(pool)

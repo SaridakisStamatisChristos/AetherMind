@@ -29,6 +29,13 @@ Checkpoint state includes the next population and PRNG state. Discovery files no
 
 Adds state-dependent attention, gated integration, output feedback and local state differences, with four partially observable tasks and paired memory/feedback/node interventions. See [experimental contract](docs/ADVANCED_COGNITION.md).
 
+## Comparative research
+
+    aethermind benchmark --output results/benchmark.json
+    aethermind verify results/benchmark.json --replay
+
+Five matched-candidate-budget methods, paired holdout metrics, reproducible candidate traces and signed differences. See [benchmark protocol](docs/BENCHMARK_PROTOCOL.md). Results are exploratory, including negative findings.
+
 ## Research design
 
 Synchronous recurrent graphs contain sum, product, tanh, gating, leaky memory and oscillatory primitives. Mutation changes topology, operations and weights. Recombination maps donor edges into the recipient graph. Selection uses performance, calibration, parsimony and a two-dimensional behavioral archive. The adaptive operator scheduler estimates improvement frequencies with smoothing; it is not an unrestricted self-modifying agent.
@@ -44,4 +51,4 @@ The four initial tasks are delayed recall, conditional transformation, running p
 - E: multi-seed matched-budget baseline and ablation campaign.
 - F: independent scientific qualification, packaging and release.
 
-A–D are implemented; E–F are not complete. CI status must be checked before promotion. Original specification preserved separately; no license selected yet.
+A–E are implemented; F remains open. CI status must be checked before promotion. Original specification preserved separately; no license selected yet.
