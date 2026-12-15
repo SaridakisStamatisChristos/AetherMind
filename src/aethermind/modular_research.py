@@ -9,7 +9,7 @@ from statistics import mean
 from .advanced import TASKS, advanced_episodes
 from .evolution import Config, run
 from .modular import ModularMind, create, vary
-from .persistence import publish, runtime_identity
+from .persistence import publish, read_bundle, runtime_identity
 
 METHODS = ("modular", "no_memory", "one_cycle", "uniform_focus", "flat")
 
@@ -23,6 +23,8 @@ class ResearchConfig:
     length: int = 24
 
     def __post_init__(self):
+        if not isinstance(self.seeds, (tuple, list)):
+            raise ValueError("seeds must be a sequence")
         object.__setattr__(self, "seeds", tuple(self.seeds))
         if (not 2 <= len(self.seeds) <= 32 or len(set(self.seeds)) != len(self.seeds)
                 or any(type(s) is not int or s < 0 for s in self.seeds)):
@@ -167,8 +169,34 @@ def experiment(cfg):
             "comparisons": comparisons, "zero_reference": .75}
 
 
+def modular_runtime():
+    root = Path(__file__).parent
+    runtime = runtime_identity()
+    runtime["sources"].update({name: sha256((root / name).read_bytes()).hexdigest()
+                               for name in ("modular.py", "modular_research.py")})
+    return runtime
+
+
+def bundle(result):
+    return {"runtime": modular_runtime(), "experiment": "modular-v1", "result": result}
+
+
+def verify(path, *, replay=False):
+    _, payload = read_bundle(path, "discovery")
+    if payload.get("experiment") != "modular-v1":
+        raise ValueError("not a modular research bundle")
+    if replay:
+        if payload["runtime"] != modular_runtime():
+            raise ValueError("incompatible runtime")
+        result = experiment(ResearchConfig(**payload["result"]["config"]))
+        if result != payload["result"]:
+            raise ValueError("modular replay mismatch")
+    return {"integrity": "verified", "replay": "verified" if replay else "not run"}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify", help="verify and replay a modular research bundle")
     parser.add_argument("--seeds", nargs="+", type=int, default=list(range(300, 308)))
     parser.add_argument("--population", type=int, default=24)
     parser.add_argument("--generations", type=int, default=20)
@@ -176,15 +204,12 @@ def main():
     parser.add_argument("--length", type=int, default=24)
     parser.add_argument("--output", default="results/modular.json")
     args = parser.parse_args()
+    if args.verify:
+        print(json.dumps(verify(args.verify, replay=True), indent=2))
+        return
     cfg = ResearchConfig(args.seeds, args.population, args.generations, args.episode_count, args.length)
     result = experiment(cfg)
-    # Experimental discovery subtype; replay by rerunning this module.
-    root = Path(__file__).parent
-    runtime = runtime_identity()
-    runtime["sources"].update({name: sha256((root / name).read_bytes()).hexdigest()
-                               for name in ("modular.py", "modular_research.py")})
-    publish(args.output, "discovery", {"runtime": runtime, "experiment": "modular-v1",
-                                       "result": result})
+    publish(args.output, "discovery", bundle(result))
     print(json.dumps({"summary": result["summary"], "comparisons": result["comparisons"]}, indent=2))
 
 

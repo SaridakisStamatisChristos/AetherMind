@@ -1,8 +1,11 @@
 import unittest
+from pathlib import Path
+import tempfile
 from random import Random
 from aethermind.genome import Gene, Genome
 from aethermind.modular import ModularGenome, ModularMind, create, vary
-from aethermind.modular_research import ResearchConfig, experiment, METHODS
+from aethermind.modular_research import ResearchConfig, experiment, METHODS, bundle, verify
+from aethermind.persistence import publish
 
 
 def copy_graph():
@@ -73,3 +76,15 @@ class ModularTests(unittest.TestCase):
                     self.assertIn(r["champion_id"], seen)
                     self.assertEqual(r["train"]["mean"],
                                      max(x["metrics"]["mean"] for x in r["lineage"]))
+
+    def test_bundle_replay_and_resealed_failure(self):
+        cfg = ResearchConfig((300, 301), 4, 2, 1, 8)
+        result = experiment(cfg)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "modular.json"
+            publish(path, "discovery", bundle(result))
+            self.assertEqual(verify(path, replay=True)["replay"], "verified")
+            result["summary"]["modular"]["mean"] = -1
+            publish(path, "discovery", bundle(result))
+            with self.assertRaisesRegex(ValueError, "replay mismatch"):
+                verify(path, replay=True)

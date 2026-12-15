@@ -89,8 +89,7 @@ jobs:
           python-version: '3.14'
       - run: python -m pip install .
       - run: python -m aethermind.modular_research --output results/modular.json
-      - run: python -m aethermind.modular_research --output results/modular-replay.json
-      - run: python -c "from pathlib import Path; assert Path('results/modular.json').read_bytes() == Path('results/modular-replay.json').read_bytes()"
+      - run: python -m aethermind.modular_research --verify results/modular.json
       - uses: actions/upload-artifact@v4
         with:
           name: modular-research
