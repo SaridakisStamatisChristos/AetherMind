@@ -46,3 +46,9 @@ class FastSearchTests(unittest.TestCase):
             run(cfg,b,native_path=path,workers=2,stop_after=7)
             self.assertEqual(expected,run(cfg,b,native_path=path,workers=3))
             self.assertEqual(verify(cfg,b,native_path=path)["replay"],"verified")
+
+    def test_invalid_configuration(self):
+        with self.assertRaises(ValueError):
+            SearchConfig(architecture="unbounded")
+        with self.assertRaises(ValueError):
+            SearchConfig(population=2)

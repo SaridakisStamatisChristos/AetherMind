@@ -89,3 +89,7 @@ G6 adds [frozen-genome transfer experiments](docs/G6_TRANSFER.md), including dis
 ## Extended qualification and recovery
 
 The full G1–G6 predecessor passed 12 CI jobs. See [scientific synthesis and release boundaries](docs/EXTENDED_QUALIFICATION.md) and [G6 evidence](evidence/g6-transfer-summary.json). The extended candidate is version 1.1.0rc1, pending its own qualification. Shared recovery: `python -m aethermind.research_recovery run g6 --checkpoint results/g6-state.json`.
+
+## Native engineering candidate
+
+Version 1.2.0rc1 adds an optional C++17 sequence kernel, variable topology, deterministic parallel search and candidate-level SQLite recovery. See [native engineering protocol](docs/NATIVE_ENGINEERING.md). Existing scientific experiments remain available and unchanged.

@@ -101,24 +101,25 @@ def propose(cfg,generation,history):
     if generation and (not history or any(r["metrics"] is None for r in history)):
         raise ValueError("incomplete preceding history")
     rows=[]
+    pool={}
+    champion=None
+    if generation:
+        champion=max(history,key=rank)
+        pool={r["ordinal"]:r for r in history[-cfg.population:]}
+        for t in TASKS:
+            best=max(history,key=lambda r:(r["metrics"]["tasks"][t],*rank(r)))
+            pool[best["ordinal"]]=best
+        pool[champion["ordinal"]]=champion
     for slot in range(cfg.population):
         rng=rng_for(cfg.seed,generation,slot)
         parents=[]
         if generation==0 or (slot>0 and rng.random()<.08):
             g=initial(cfg,rng); op="genesis" if generation==0 else "immigrant"
         elif slot==0:
-            winner=max(history,key=rank)
+            winner=champion
             g=Architecture.from_record(winner["genome"])
             parents=[winner["ordinal"]]; op="elite"
         else:
-            recent=history[-cfg.population:]
-            # Retain exact task specialists and a global champion.
-            pool={r["ordinal"]:r for r in recent}
-            for t in TASKS:
-                best=max(history,key=lambda r:(r["metrics"]["tasks"][t],*rank(r)))
-                pool[best["ordinal"]]=best
-            champion=max(history,key=rank)
-            pool[champion["ordinal"]]=champion
             candidates=[(r,r["metrics"],r["id"]) for r in pool.values()]
             parent=lexicase(candidates,rng)[0]
             g=Architecture.from_record(parent["genome"])

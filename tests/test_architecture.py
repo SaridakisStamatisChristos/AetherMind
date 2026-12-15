@@ -50,3 +50,15 @@ class ArchitectureTests(unittest.TestCase):
                         g = vary(g,rng)
         with self.assertRaises(ValueError):
             native.trace(g,[(float("nan"),0)])
+
+    @unittest.skipUnless(os.environ.get("AETHERMIND_TEST_NATIVE"), "native library not requested")
+    def test_all_primitives_at_graph_limit(self):
+        from aethermind.genome import Gene, Genome
+        native=NativeBackend(os.environ["AETHERMIND_TEST_NATIVE"])
+        for op in ADVANCED_OPS:
+            g=Genome(tuple(Gene(op,i%34,(i+1)%34,.5,-.4,.1) for i in range(32)),(32,33))
+            a=Architecture.from_flat(g)
+            xs=[(.25,-.75),(-.5,1.)]*20
+            for expected,actual in zip(reference_trace(a,xs),native.trace(a,xs),strict=True):
+                for p,q in zip(expected,actual,strict=True):
+                    self.assertAlmostEqual(p,q,places=12)
