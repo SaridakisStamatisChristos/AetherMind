@@ -8,3 +8,7 @@ Default seeds 800–807, 24 initial genomes, 4 episodes per task, 24 steps, 4096
 
     python -m aethermind.compute_research
     python -m aethermind.compute_research --verify results/compute.json
+
+## Observed G5 result
+
+At f846da4b88a6a60529fabdfde0a71ff332ae06b8, run 49507064483, the complete compute experiment and replay passed. Exact logged evidence and artifact provenance are in evidence/g5-compute-summary.json. Flat evolution mean 0.7574232038651324; flat random 0.7545863492174208; modular combined 0.7491926378627056; modular evolution 0.7465411704700544; modular random 0.7442128912962679. Flat evolution beat modular combined 6/8 and modular random 8/8. All methods' mean utilization exceeded 99.7%. The more complex modular runtime did not demonstrate a benefit at this resource ceiling. The outcome is limited to this resource proxy, training protocol, and seeds; no proof of universal architecture superiority follows. G6 keeps all five methods and tests transfer on fresh seeds, not a post-hoc selected winner.
