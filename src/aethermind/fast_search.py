@@ -33,6 +33,7 @@ class SearchConfig:
     episode_count: int = 4
     length: int = 24
     architecture: str = "flexible"
+    compute_cap: int | None = None
 
     def __post_init__(self):
         Config(self.seed,self.population,self.generations,self.episode_count,self.length,
@@ -41,6 +42,13 @@ class SearchConfig:
             raise ValueError("unknown architecture mode")
         if self.population*self.generations > 100000:
             raise ValueError("candidate limit exceeded")
+        if self.compute_cap is not None and (type(self.compute_cap) is not int or
+                self.compute_cap < (4 if self.architecture=="flat" else 39)*self.sensory_steps):
+            raise ValueError("compute cap must cover at least one initial candidate")
+
+    @property
+    def sensory_steps(self):
+        return len(TASKS)*self.episode_count*self.length
 
 
 @lru_cache(maxsize=4)
@@ -194,6 +202,30 @@ def propose(cfg,generation,state):
     return rows
 
 
+def cost(row,cfg):
+    g=Architecture.from_record(row["genome"])
+    return g.units_per_step*cfg.sensory_steps
+
+
+def affordable(cfg, proposals, spent):
+    """Stop at the first unaffordable proposal; no cheap-candidate retry."""
+    if cfg.compute_cap is None:
+        return proposals,None
+    for i,row in enumerate(proposals):
+        units=cost(row,cfg)
+        if spent+units>cfg.compute_cap:
+            return proposals[:i],{"ordinal":row["ordinal"],"id":row["id"],"cost":units}
+        spent+=units
+    return proposals,None
+
+
+def check_cost(cfg,row,metrics):
+    g=Architecture.from_record(row["genome"])
+    if (metrics["node_steps"]!=g.cycles*sum(len(m.nodes) for m in g.modules)*cfg.sensory_steps
+            or metrics["memory_slot_updates"]!=len(g.writes)*cfg.sensory_steps):
+        raise ValueError("candidate compute ledger mismatch")
+
+
 def run(cfg, database, *, native_path=None, workers=1, stop_after=None, batch_size=8):
     if type(workers) is not int or not 1<=workers<=64:
         raise ValueError("workers outside [1,64]")
@@ -215,33 +247,45 @@ def run(cfg, database, *, native_path=None, workers=1, stop_after=None, batch_si
             if count>target:
                 raise ValueError("stop boundary precedes saved work")
             state=SearchState(cfg.population)
+            rejected=None
             for generation in range(cfg.generations):
-                proposals=propose(cfg,generation,state)
+                proposals,rejected=affordable(cfg,propose(cfg,generation,state),
+                                              state.node_steps+state.memory_updates)
                 journal.stage(generation,proposals)
                 saved=journal.rows(generation)
                 missing=[r for r in saved if r["metrics"] is None][:target-count]
                 metrics=evaluate_missing(missing,suite,path,digest,executor,batch_size)
                 for row,value in zip(missing,metrics,strict=True):
+                    check_cost(cfg,row,value)
                     journal.commit(row["ordinal"],value)
                     count+=1
-                if count==target and count<total:
-                    return {"status":"paused","completed":count,"journal_sha256":journal.digest()}
                 finished=journal.rows(generation)
+                if count==target and count<total and (rejected is None or any(r["metrics"] is None for r in finished)):
+                    return {"status":"paused","completed":count,"journal_sha256":journal.digest()}
                 if any(r["metrics"] is None for r in finished):
                     raise ValueError("incomplete generation")
                 for row in finished:
+                    check_cost(cfg,row,row["metrics"])
                     state.add(row)
-            if state.count!=total or journal.proposal_count()!=total or journal.count()!=total:
+                if rejected is not None:
+                    break
+            if (state.count!=journal.proposal_count() or state.count!=journal.count() or
+                    (rejected is None and state.count!=total)):
                 raise ValueError("unexpected journal rows")
             champion=state.champion
             holdout=advanced_episodes(cfg.seed*2+1,cfg.episode_count*2,cfg.length)
             result={"status":"completed","config":asdict(cfg),"backend":meta["backend"],
-                    "candidate_evaluations":total,"champion_id":champion["id"],
+                    "candidate_evaluations":state.count,"champion_id":champion["id"],
                     "champion":champion["genome"],"train":champion["metrics"],
                     "holdout":evaluate(Architecture.from_record(champion["genome"]),holdout,path,digest),
                     "training_node_steps":state.node_steps,
                     "training_memory_slot_updates":state.memory_updates,
-                    "unique_genomes":journal.unique_count(),"journal_sha256":journal.digest()}
+                    "unique_genomes":journal.unique_count(),"journal_sha256":journal.digest(),
+                    "compute_cap":cfg.compute_cap,"spent":state.node_steps+state.memory_updates,
+                    "first_unaffordable":rejected,
+                    "termination":"compute_cap" if rejected is not None else "candidate_limit"}
+            if cfg.compute_cap is not None and result["spent"]>cfg.compute_cap:
+                raise ValueError("compute cap exceeded")
             return result
     finally:
         if executor is not None:
@@ -276,7 +320,9 @@ def verify(cfg,database,*,native_path=None,workers=1):
                 if extra is None:
                     if count%cfg.population or count>=cfg.population*cfg.generations:
                         raise ValueError("unexpected pending proposals")
-                    extra=[{**r,"metrics":None} for r in propose(cfg,count//cfg.population,state)]
+                    proposed,_=affordable(cfg,propose(cfg,count//cfg.population,state),
+                                          state.node_steps+state.memory_updates)
+                    extra=[{**r,"metrics":None} for r in proposed]
                 if offset>=len(extra) or actual!=extra[offset]:
                     raise ValueError("journal pending proposal mismatch")
                 offset+=1
@@ -298,10 +344,11 @@ def main():
     parser.add_argument("--length",type=int,default=24)
     parser.add_argument("--architecture",choices=("flat","flexible"),default="flexible")
     parser.add_argument("--stop-after",type=int)
+    parser.add_argument("--compute-cap",type=int,help="logical training node and memory updates")
     parser.add_argument("--verify",action="store_true")
     parser.add_argument("--output")
     args=parser.parse_args()
-    cfg=SearchConfig(args.seed,args.population,args.generations,args.episode_count,args.length,args.architecture)
+    cfg=SearchConfig(args.seed,args.population,args.generations,args.episode_count,args.length,args.architecture,args.compute_cap)
     if args.output and Path(args.output).resolve()==Path(args.database).resolve():
         parser.error("output and database must differ")
     result=(verify(cfg,args.database,native_path=args.native,workers=args.workers) if args.verify else
