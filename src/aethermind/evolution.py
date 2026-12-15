@@ -18,8 +18,14 @@ class Config:
     length: int = 24
     profile: str = "classic"
     restriction: str = "full"
+    objective: str = "legacy"
 
     def __post_init__(self):
+        if self.objective not in ("legacy", "performance"):
+            raise ValueError("unknown fitness objective")
+        if any(type(x) is not int for x in (self.seed, self.population, self.generations,
+                                            self.episode_count, self.length)) or self.seed < 0:
+            raise ValueError("require integer dimensions and nonnegative seed")
         if self.restriction not in ("full", "fixed_topology", "classic_ops"):
             raise ValueError("unknown search restriction")
         if self.profile not in ("classic", "advanced"):
@@ -30,8 +36,14 @@ class Config:
             raise ValueError("episode dimensions outside limits")
 
 
-def rank(metrics):
-    return metrics["mean"] + .10 * metrics["calibration"] - .002 * metrics["nodes"]
+def rank(metrics, objective="legacy"):
+    """Keep the original objective as a reference; performance removes the
+    incentive to sacrifice task score for confidence or graph size."""
+    if objective == "performance":
+        return metrics["mean"]
+    if objective == "legacy":
+        return metrics["mean"] + .10 * metrics["calibration"] - .002 * metrics["nodes"]
+    raise ValueError("unknown fitness objective")
 
 
 def cell(metrics):
@@ -68,7 +80,7 @@ def restore(snapshot, config, adaptive, rng):
             if (len(parents) != expected_parents or any(p not in seen for p in parents)
                     or (generation == 0) != (strategy == "genesis")):
                 raise ValueError("invalid lineage parents")
-            score = rank(metrics)
+            score = rank(metrics, config.objective)
             item = (score, identity, genome, metrics)
             ranked.append(item)
             key = cell(metrics)
@@ -142,7 +154,7 @@ def run(config: Config, *, adaptive=True, snapshot=None, checkpoint=None, stop_a
         ranked = []
         for genome, parents, strategy, parent_score in population:
             metrics = measure(genome, train)
-            score = rank(metrics)
+            score = rank(metrics, config.objective)
             item = (score, genome.identity, genome, metrics)
             ranked.append(item)
             lineage.append({"generation": generation, "id": genome.identity,

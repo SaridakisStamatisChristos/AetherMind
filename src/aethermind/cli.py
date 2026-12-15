@@ -41,6 +41,7 @@ def main():
     awaken.add_argument("--length", type=int, default=24)
     awaken.add_argument("--fixed-strategy", action="store_true")
     awaken.add_argument("--profile", choices=["classic", "advanced"], default="classic")
+    awaken.add_argument("--objective", choices=["legacy", "performance"], default="legacy")
     resume = commands.add_parser("resume")
     resume.add_argument("source")
     for command in (awaken, resume):
@@ -56,6 +57,7 @@ def main():
     bench.add_argument("--generations", type=int, default=12)
     bench.add_argument("--episode-count", type=int, default=4)
     bench.add_argument("--length", type=int, default=24)
+    bench.add_argument("--objective", choices=["legacy", "performance"], default="legacy")
     bench.add_argument("--output", default="results/benchmark.json")
     args = parser.parse_args()
     try:
@@ -64,7 +66,7 @@ def main():
             return
         if args.command == "benchmark":
             config = BenchmarkConfig(args.seeds, args.population, args.generations,
-                                     args.episode_count, args.length)
+                                     args.episode_count, args.length, args.objective)
             result = benchmark(config)
             publish(args.output, "benchmark", {"runtime": runtime_identity(), "result": result})
             print(json.dumps(result["summary"], indent=2))
@@ -79,7 +81,7 @@ def main():
                 raise ValueError("resume source and discovery output must differ")
         else:
             config = Config(args.seed, args.population, args.generations,
-                            args.episode_count, args.length, args.profile)
+                            args.episode_count, args.length, args.profile, objective=args.objective)
             adaptive = not args.fixed_strategy
             checkpoint = args.checkpoint
         if checkpoint and Path(checkpoint).resolve() == Path(args.output).resolve():

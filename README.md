@@ -36,6 +36,15 @@ Adds state-dependent attention, gated integration, output feedback and local sta
 
 Five matched-candidate-budget methods, paired holdout metrics, reproducible candidate traces and signed differences. See [benchmark protocol](docs/BENCHMARK_PROTOCOL.md). Results are exploratory, including negative findings.
 
+## Research findings
+
+The initial 12-seed benchmark did not demonstrate adaptive superiority or meaningful performance above a zero predictor. See [preserved observations](evidence/campaign-e-summary.json) and [qualification report](docs/RELEASE_QUALIFICATION.md).
+
+A separate performance-first objective removes the direct confidence and size terms from selection, while retaining their measurements. The original objective remains the default for historical comparisons.
+
+    aethermind awaken --profile advanced --objective performance
+    aethermind benchmark --objective performance --seeds 200 201 202 203 204 205 206 207 208 209 210 211
+
 ## Research design
 
 Synchronous recurrent graphs contain sum, product, tanh, gating, leaky memory and oscillatory primitives. Mutation changes topology, operations and weights. Recombination maps donor edges into the recipient graph. Selection uses performance, calibration, parsimony and a two-dimensional behavioral archive. The adaptive operator scheduler estimates improvement frequencies with smoothing; it is not an unrestricted self-modifying agent.
@@ -51,4 +60,4 @@ The four initial tasks are delayed recall, conditional transformation, running p
 - E: multi-seed matched-budget baseline and ablation campaign.
 - F: independent scientific qualification, packaging and release.
 
-A–E are implemented; F remains open. CI status must be checked before promotion. Original specification preserved separately; no license selected yet.
+A–F implementation is prepared as v1.0.0rc1; final qualification, licensing and release approval remain pending. Original specification preserved separately.

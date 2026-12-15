@@ -18,23 +18,24 @@ class BenchmarkConfig:
     generations: int = 12
     episode_count: int = 4
     length: int = 24
+    objective: str = "legacy"
 
     def __post_init__(self):
         if not isinstance(self.seeds, (list, tuple)):
             raise ValueError("seeds must be a sequence")
         object.__setattr__(self, "seeds", tuple(self.seeds))
         if (not 2 <= len(self.seeds) <= 64
-                or any(type(s) is not int for s in self.seeds)
+                or any(type(s) is not int or s < 0 for s in self.seeds)
                 or len(set(self.seeds)) != len(self.seeds)):
-            raise ValueError("require 2–64 distinct integer seeds")
+            raise ValueError("require 2–64 distinct nonnegative integer seeds")
         Config(0, self.population, self.generations, self.episode_count, self.length,
-               "advanced")
+               "advanced", objective=self.objective)
         if len(self.seeds) * self.population * self.generations * len(METHODS) > 250000:
             raise ValueError("benchmark candidate budget exceeds 250000")
 
     def experiment(self, seed, restriction="full"):
         return Config(seed, self.population, self.generations, self.episode_count,
-                      self.length, "advanced", restriction)
+                      self.length, "advanced", restriction, self.objective)
 
 
 def random_search(config):
@@ -51,7 +52,7 @@ def random_search(config):
         n = 4 if i < config.population else rng.randint(1, 8)
         g = genesis(rng, n, ops=ADVANCED_OPS)
         metrics = advanced_evaluate(g, train)
-        score = rank(metrics)
+        score = rank(metrics, config.objective)
         identity = g.identity
         item = (score, identity, g, metrics)
         rows.append({"id": identity, "metrics": metrics})
@@ -66,12 +67,12 @@ def random_search(config):
 
 def compact(result, config):
     rows = result["lineage"]
-    trace = [{"id": row["id"], "rank": rank(row["metrics"]),
+    trace = [{"id": row["id"], "rank": rank(row["metrics"], config.objective),
               "nodes": row["metrics"]["nodes"]} for row in rows]
     if len(trace) != config.population * config.generations:
         raise ValueError("unequal candidate evaluation budget")
     best = max(trace, key=lambda row: (row["rank"], row["id"]))
-    if best["id"] != result["champion_id"] or best["rank"] != rank(result["train"]):
+    if best["id"] != result["champion_id"] or best["rank"] != rank(result["train"], config.objective):
         raise ValueError("champion inconsistent with training selection")
     return {"candidate_evaluations": len(trace),
             "training_node_steps": sum(row["nodes"] for row in trace)
