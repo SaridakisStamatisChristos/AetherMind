@@ -14,6 +14,14 @@ Python 3.13 or 3.14; no runtime dependencies, cloud, or GPU required.
 
 The JSON archive includes every candidate genome, generation, parent identities, operator, training metrics, diversity cells, champion, and independent held-out metrics. Seeded replay is intended within the same runtime; floating-point differences between platforms are possible. Use --fixed-strategy for an operator-selection ablation.
 
+## Persistent experiments
+
+    aethermind awaken --generations 12 --checkpoint results/state.json --stop-after 4
+    aethermind resume results/state.json
+    aethermind verify results/discovery.json --replay
+
+Checkpoint state includes the next population and PRNG state. Discovery files now use a versioned integrity envelope; the prior result fields are under payload.result. See [checkpoint protocol](docs/CHECKPOINT_PROTOCOL.md) for limitations.
+
 ## Research design
 
 Synchronous recurrent graphs contain sum, product, tanh, gating, leaky memory and oscillatory primitives. Mutation changes topology, operations and weights. Recombination maps donor edges into the recipient graph. Selection uses performance, calibration, parsimony and a two-dimensional behavioral archive. The adaptive operator scheduler estimates improvement frequencies with smoothing; it is not an unrestricted self-modifying agent.
@@ -29,4 +37,4 @@ The four initial tasks are delayed recall, conditional transformation, running p
 - E: multi-seed matched-budget baseline and ablation campaign.
 - F: independent scientific qualification, packaging and release.
 
-A/B implementation is the initial research milestone. C–F are not complete. CI status must be checked before promotion. Original specification preserved separately; no license selected yet.
+A–C are implemented; D–F are not complete. CI status must be checked before promotion. Original specification preserved separately; no license selected yet.

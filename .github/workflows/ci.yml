@@ -22,7 +22,12 @@ jobs:
       - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
       - run: python -m aethermind.cli awaken --seed 42 --population 12 --generations 5 --output results/discovery.json
+      - run: python -m aethermind.cli awaken --seed 42 --population 12 --generations 5 --checkpoint results/state.json --stop-after 2
+      - run: python -m aethermind.cli verify results/state.json --replay
+      - run: python -m aethermind.cli resume results/state.json --output results/resumed.json
+      - run: python -m aethermind.cli verify results/resumed.json --replay
+      - run: python -c "from pathlib import Path; assert Path('results/discovery.json').read_bytes() == Path('results/resumed.json').read_bytes()"
       - uses: actions/upload-artifact@v4
         with:
           name: discovery-${{ matrix.os }}-${{ matrix.python }}
-          path: results/discovery.json
+          path: results/
