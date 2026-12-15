@@ -83,3 +83,5 @@ G3 adds [progressive environmental curricula](docs/G3_CURRICULUM.md), with adapt
 G4 adds [factorial evolutionary exploration](docs/G4_EXPLORATION.md): epsilon lexicase and less destructive variation, with unchanged full-difficulty controls.
 
 G5 adds [hard compute-budget research](docs/G5_COMPUTE.md), separating architecture search gains from extra runtime node and memory updates.
+
+G6 adds [frozen-genome transfer experiments](docs/G6_TRANSFER.md), including distribution shifts and controlled task switching without state reset.
