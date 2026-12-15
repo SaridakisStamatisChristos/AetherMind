@@ -1,4 +1,6 @@
-# AetherMind
+# AetherMind v1.2.0
+
+MIT-licensed cognitive architecture research laboratory. See [release notes](RELEASE_NOTES.md), [license](LICENSE), [qualification evidence](evidence/h5-h10-qualification.json), and [release publication gate](docs/RELEASE_PUBLICATION.md). Stable publication requires both CI workflows to pass on the exact release commit.
 
 Autonomous Cognitive Architecture Discovery Laboratory, based on the archival ACAM specification in foundation/.
 
@@ -68,9 +70,9 @@ The four initial tasks are delayed recall, conditional transformation, running p
 - E: multi-seed matched-budget baseline and ablation campaign.
 - F: independent scientific qualification, packaging and release.
 
-A–F source release candidate v1.0.0rc1 passed all seven CI jobs. Historical and follow-up numerical evidence is preserved; final licensing and release approval remain pending. Original specification preserved separately.
+A–F source release candidate v1.0.0rc1 passed all seven CI jobs. Historical and follow-up numerical evidence is preserved; that historical candidate was not separately released. Original specification preserved separately.
 
-## Experimental modular cognition (research branch only)
+## Experimental modular cognition
 
     python -m aethermind.modular_research
 
@@ -88,12 +90,12 @@ G6 adds [frozen-genome transfer experiments](docs/G6_TRANSFER.md), including dis
 
 ## Extended qualification and recovery
 
-The full G1–G6 predecessor passed 12 CI jobs. See [scientific synthesis and release boundaries](docs/EXTENDED_QUALIFICATION.md) and [G6 evidence](evidence/g6-transfer-summary.json). The extended candidate is version 1.1.0rc1, pending its own qualification. Shared recovery: `python -m aethermind.research_recovery run g6 --checkpoint results/g6-state.json`.
+The full G1–G6 predecessor passed 12 CI jobs. See [scientific synthesis and release boundaries](docs/EXTENDED_QUALIFICATION.md) and [G6 evidence](evidence/g6-transfer-summary.json). The extended candidate v1.1.0rc1 passed all twelve qualification jobs. Shared recovery: `python -m aethermind.research_recovery run g6 --checkpoint results/g6-state.json`.
 
-## Native engineering candidate
+## Native engineering
 
 Version 1.2.0rc1 adds an optional C++17 sequence kernel, variable topology, deterministic parallel search and candidate-level SQLite recovery. See [native engineering protocol](docs/NATIVE_ENGINEERING.md). Existing scientific experiments remain available and unchanged.
 
-## Final engineering candidate
+## Final engineering foundation
 
 The H5–H10 successor adds native multi-candidate batching, a logical training compute cap, end-to-end scaling qualification, crash-tested storage, native-inclusive coverage and checksummed candidate bundles. See [campaign ledger](docs/H5_H10_LEDGER.md) and [release gate](docs/H10_RELEASE_GATE.md). Rebuild the ABI-2 native library before use. Historical references remain unchanged.

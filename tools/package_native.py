@@ -1,4 +1,4 @@
-"""Create and verify an offline release-candidate bundle (no installation)."""
+"""Create and verify an offline native distribution bundle (no installation)."""
 import argparse
 from hashlib import sha256
 import json
@@ -24,11 +24,12 @@ def create(build,dist,out):
     if not wheel.name.startswith("aethermind-"+__version__+"-"):
         raise ValueError("wheel version mismatch")
     native=NativeBackend(lib)
-    instructions=("Offline candidate: install the included wheel using python -m pip install --no-deps "
-                  +wheel.name+"\nUse the extracted library explicitly with aethermind-fast --native "
+    instructions=("Offline distribution: install the included wheel using python -m pip install --no-deps "
+                  +wheel.name+"\nUse the extracted library explicitly with aethermind-fast search.db --native "
                   +lib.name+" and a new journal.\nVerify the source and artifact provenance before executing.\n"
-                  +"Candidate only; no distribution license or release promotion implied.\n")
-    payload={lib.name:lib.read_bytes(),wheel.name:wheel.read_bytes(),"INSTALL.txt":instructions.encode()}
+                  +"Distributed under the MIT license. Research software; no intelligence or security certification claim.\n")
+    payload={lib.name:lib.read_bytes(),wheel.name:wheel.read_bytes(),"INSTALL.txt":instructions.encode(),
+             "LICENSE":(Path(__file__).resolve().parents[1]/"LICENSE").read_bytes()}
     manifest={"schema":1,"version":__version__,"native_abi":native.identity["abi"],
               "platform":platform.system(),"machine":platform.machine(),
               "source_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
@@ -49,14 +50,14 @@ def verify(path):
     # or a general untrusted archive extractor. Never extract or execute here.
     with ZipFile(path) as archive:
         names=archive.namelist()
-        if len(names)!=len(set(names)) or len(names)!=4 or "manifest.json" not in names:
+        if len(names)!=len(set(names)) or len(names)!=5 or "manifest.json" not in names:
             raise ValueError("invalid bundle layout")
         if any(Path(n).name!=n or "/" in n or chr(92) in n or n in (".","..") for n in names):
             raise ValueError("invalid bundle member name")
         if any(i.file_size>64*1024*1024 for i in archive.infolist()):
             raise ValueError("bundle member exceeds limit")
         manifest=json.loads(archive.read("manifest.json"))
-        if manifest["schema"]!=1 or manifest["native_abi"]!=2 or set(manifest["files"])!=set(names)-{"manifest.json"}:
+        if manifest["schema"]!=1 or manifest["native_abi"]!=2 or set(manifest["files"])!=set(names)-{"manifest.json"} or "LICENSE" not in names:
             raise ValueError("invalid bundle manifest")
         for n,expected in manifest["files"].items():
             data=archive.read(n)

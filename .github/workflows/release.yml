@@ -1,0 +1,113 @@
+name: Publish AetherMind v1.2.0
+on:
+  push:
+    branches: ['engineering/release-v1.2.0']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aethermind-v1-2-0-release
+  cancel-in-progress: false
+jobs:
+  qualify-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      native_run: ${{ steps.gate.outputs.native_run }}
+      regression_run: ${{ steps.gate.outputs.regression_run }}
+    steps:
+      - name: Require exact release commit qualification
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 144); do
+            native=$(gh run list --workflow native.yml --branch engineering/release-v1.2.0 --commit "$RELEASE_SHA" --event push --limit 10 --json databaseId,status,conclusion,headSha)
+            regression=$(gh run list --workflow ci.yml --branch engineering/release-v1.2.0 --commit "$RELEASE_SHA" --event push --limit 10 --json databaseId,status,conclusion,headSha)
+            n=$(jq -r '.[0].databaseId // empty' <<< "$native")
+            r=$(jq -r '.[0].databaseId // empty' <<< "$regression")
+            nc=$(jq -r '.[0].conclusion // empty' <<< "$native")
+            rc=$(jq -r '.[0].conclusion // empty' <<< "$regression")
+            if [[ "$(jq -r '.[0].status // empty' <<< "$native")" == completed && "$nc" != success ]]; then
+              echo "Native qualification did not pass"; exit 1
+            fi
+            if [[ "$(jq -r '.[0].status // empty' <<< "$regression")" == completed && "$rc" != success ]]; then
+              echo "Regression qualification did not pass"; exit 1
+            fi
+            if [[ "$nc" == success && "$rc" == success && -n "$n" && -n "$r" ]]; then
+              gh api "repos/$GH_REPO/actions/runs/$n/jobs?per_page=100" --jq '.jobs | length == 7 and all(.[]; .conclusion == "success")' | grep -qx true
+              gh api "repos/$GH_REPO/actions/runs/$r/jobs?per_page=100" --jq '.jobs | length == 12 and all(.[]; .conclusion == "success")' | grep -qx true
+              echo "native_run=$n" >> "$GITHUB_OUTPUT"
+              echo "regression_run=$r" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Qualification deadline expired without both green runs"; exit 1
+  publish:
+    needs: qualify-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Download exact qualified artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NATIVE_RUN: ${{ needs.qualify-release.outputs.native_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p incoming
+          for os in ubuntu-latest windows-latest; do
+            for py in 3.13 3.14; do
+              gh run download "$NATIVE_RUN" -n "native-$os-$py" -D "incoming/$os-$py"
+            done
+          done
+          gh run download "$NATIVE_RUN" -n end-to-end-scaling -D incoming/scaling
+          gh run download "$NATIVE_RUN" -n quality-measurements -D incoming/quality
+      - name: Validate release asset identity without execution
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: python tools/prepare_release.py "$RELEASE_SHA"
+      - name: Promote exact commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_SHA: ${{ github.sha }}
+          NATIVE_RUN: ${{ needs.qualify-release.outputs.native_run }}
+          REGRESSION_RUN: ${{ needs.qualify-release.outputs.regression_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/engineering/release-v1.2.0" --jq .object.sha)" = "$RELEASE_SHA"
+          current=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
+          if [[ "$current" != b5b9bc914dd7d46de5a88c92619bb8fce88e9532 && "$current" != "$RELEASE_SHA" ]]; then
+            echo "Main changed independently; refusing promotion"; exit 1
+          fi
+          if gh release view v1.2.0 >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/v1.2.0" >/dev/null 2>&1; then
+            echo "Release or tag already exists; refusing overwrite"; exit 1
+          fi
+          if [[ "$current" != "$RELEASE_SHA" ]]; then
+            gh api --method PATCH "repos/$GH_REPO/git/refs/heads/main" -f sha="$RELEASE_SHA" -F force=false >/dev/null
+          fi
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$RELEASE_SHA"
+          cp RELEASE_NOTES.md release-body.md
+          printf '\n## Stable qualification\n\nExact source: `%s`. [Native CI](https://github.com/%s/actions/runs/%s) and [regression CI](https://github.com/%s/actions/runs/%s) passed all 19 jobs.\n' "$RELEASE_SHA" "$GH_REPO" "$NATIVE_RUN" "$GH_REPO" "$REGRESSION_RUN" >> release-body.md
+          gh release create v1.2.0 --target "$RELEASE_SHA" --title "AetherMind v1.2.0" --notes-file release-body.md --draft release-assets/*
+          gh release edit v1.2.0 --draft=false --latest
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/v1.2.0" --jq .object.sha)" = "$RELEASE_SHA"
+          gh release view v1.2.0 --json url,tagName,isDraft,isPrerelease,assets

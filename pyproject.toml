@@ -4,10 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aethermind"
-version = "1.2.0rc2"
+version = "1.2.0"
 description = "Reproducible cognitive architecture discovery laboratory"
 requires-python = ">=3.13"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = []
 classifiers = [
     "Development Status :: 4 - Beta",
