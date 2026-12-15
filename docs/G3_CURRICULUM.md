@@ -10,3 +10,7 @@ Eight fresh seeds 400–407, 24 candidates, 18 generations, 3 methods = 10,368 c
 
     python -m aethermind.curriculum
     python -m aethermind.curriculum --verify results/curriculum.json
+
+## Observed G3 result
+
+At 53164aa6ef738d94891132d0ad8ce57514ece74d, run 49505370429, the complete curriculum experiment and replay passed. Exact logged evidence and artifact provenance are in evidence/g3-curriculum-summary.json. Adaptive and scheduled mean heldout scores were both 0.7445894669925516; static mean was 0.7459130242637438. All eight adaptive runs promoted at generations 6 and 12, their scheduled deadlines, so the adaptive and scheduled trajectories did not differ under this protocol. Each staged run spent 144 evaluations at full difficulty versus 432 for static. Staged training won 3/8 and lost 5/8 against static; neither treatment established a meaningful above-zero-reference advantage. This does not refute all curricula: these specific schedules and difficulty proxies failed to establish benefit under the chosen budget. No post-hoc retuning or seed removal was applied.

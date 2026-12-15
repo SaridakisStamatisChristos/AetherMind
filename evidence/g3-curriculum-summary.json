@@ -1,0 +1,392 @@
+{
+  "schema": 1,
+  "source_commit": "53164aa6ef738d94891132d0ad8ce57514ece74d",
+  "run_id": 49505370429,
+  "job_id": 152406042381,
+  "artifact_id": 16862930128,
+  "artifact_digest": "sha256:1b97bf65c3639a6c040090f26abc5c96fd2b170ff71a53366cc712e8ae1862cf",
+  "artifact_expires_at": "2027-03-15T09:13:35Z",
+  "config": {
+    "seeds": [
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407
+    ],
+    "population": 24,
+    "generations": 18,
+    "episode_count": 4,
+    "length": 24,
+    "mastery": 0.8
+  },
+  "replay": "verified",
+  "summary": {
+    "adaptive": {
+      "mean": 0.7445894669925516,
+      "min": 0.7348859282517574,
+      "max": 0.7513125987095586,
+      "accuracy": 0.00024224806201550387,
+      "task_means": {
+        "cue_recall": 0.7501181020559718,
+        "context_switch": 0.7414046499391292,
+        "interval": 0.7484544436370794,
+        "hidden_signal": 0.738380672338026
+      },
+      "mean_train": 0.7622058113817907,
+      "mean_training_node_steps": 2542800,
+      "mean_training_memory_slot_updates": 331776,
+      "mean_full_difficulty_evaluations": 144,
+      "wins_over_zero": 1,
+      "promotions": [
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ]
+      ]
+    },
+    "scheduled": {
+      "mean": 0.7445894669925516,
+      "min": 0.7348859282517574,
+      "max": 0.7513125987095586,
+      "accuracy": 0.00024224806201550387,
+      "task_means": {
+        "cue_recall": 0.7501181020559718,
+        "context_switch": 0.7414046499391292,
+        "interval": 0.7484544436370794,
+        "hidden_signal": 0.738380672338026
+      },
+      "mean_train": 0.7622058113817907,
+      "mean_training_node_steps": 2542800,
+      "mean_training_memory_slot_updates": 331776,
+      "mean_full_difficulty_evaluations": 144,
+      "wins_over_zero": 1,
+      "promotions": [
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 0
+          },
+          {
+            "generation": 6,
+            "level": 1
+          },
+          {
+            "generation": 12,
+            "level": 2
+          }
+        ]
+      ]
+    },
+    "static": {
+      "mean": 0.7459130242637438,
+      "min": 0.7097107368245592,
+      "max": 0.7745664527206536,
+      "accuracy": 0.03559680731666547,
+      "task_means": {
+        "cue_recall": 0.742433397981919,
+        "context_switch": 0.728763233786896,
+        "interval": 0.7369921301806597,
+        "hidden_signal": 0.7754633351055007
+      },
+      "mean_train": 0.763929746874227,
+      "mean_training_node_steps": 2769504,
+      "mean_training_memory_slot_updates": 331776,
+      "mean_full_difficulty_evaluations": 432,
+      "wins_over_zero": 1,
+      "promotions": [
+        [
+          {
+            "generation": 0,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 2
+          }
+        ],
+        [
+          {
+            "generation": 0,
+            "level": 2
+          }
+        ]
+      ]
+    }
+  },
+  "comparisons": {
+    "adaptive": {
+      "mean_delta": -0.0013235572711922522,
+      "wins": 3,
+      "losses": 5,
+      "ties": 0,
+      "paired_deltas": [
+        0.03799496238739175,
+        -0.0038467809309841172,
+        0.00010142767459597746,
+        -0.0022231246668596993,
+        -0.027366866402233847,
+        -0.0058857670609425705,
+        0.0014244726181255052,
+        -0.010786781788631017
+      ]
+    },
+    "scheduled": {
+      "mean_delta": -0.0013235572711922522,
+      "wins": 3,
+      "losses": 5,
+      "ties": 0,
+      "paired_deltas": [
+        0.03799496238739175,
+        -0.0038467809309841172,
+        0.00010142767459597746,
+        -0.0022231246668596993,
+        -0.027366866402233847,
+        -0.0058857670609425705,
+        0.0014244726181255052,
+        -0.010786781788631017
+      ]
+    }
+  }
+}
