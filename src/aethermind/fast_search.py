@@ -14,6 +14,7 @@ from random import Random
 from statistics import mean
 from collections import deque
 from itertools import zip_longest
+from multiprocessing import get_context
 import tempfile
 from .advanced import TASKS, advanced_episodes
 from .architecture import Architecture, create, vary, reference_trace
@@ -239,7 +240,8 @@ def run(cfg, database, *, native_path=None, workers=1, stop_after=None, batch_si
     digest=None if path is None else meta["backend"]["sha256"]
     suite=advanced_episodes(cfg.seed*2,cfg.episode_count,cfg.length)
     pool_cls=ProcessPoolExecutor if path is None else ThreadPoolExecutor
-    executor=pool_cls(max_workers=workers) if workers>1 else None
+    options={"mp_context":get_context("spawn")} if path is None else {}
+    executor=pool_cls(max_workers=workers,**options) if workers>1 else None
     try:
         with Journal(database,meta) as journal:
             count=journal.count()
@@ -297,37 +299,38 @@ def verify(cfg,database,*,native_path=None,workers=1):
     # Open only an existing journal; verification replays separately.
     if not Path(database).is_file():
         raise FileNotFoundError(database)
-    with Journal(database,meta) as journal:
-        count=journal.count()
-    if not count:
-        raise ValueError("empty journal")
-    with tempfile.TemporaryDirectory() as tmp:
-        other=Path(tmp)/"replay.sqlite"
-        result=run(cfg,other,native_path=native_path,workers=workers,stop_after=count)
-        with Journal(database,meta) as original, Journal(other,meta) as replay:
-            state=SearchState(cfg.population)
-            extra=None
-            offset=0
-            for actual,expected in zip_longest(original.iter_rows(),replay.iter_rows()):
-                if expected is not None:
-                    if actual!=expected:
-                        raise ValueError("journal replay mismatch")
-                    if expected["metrics"] is not None:
-                        state.add(expected)
-                    continue
-                # A crash can stage the next complete generation before
-                # committing a candidate. Validate that pending batch too.
-                if extra is None:
-                    if count%cfg.population or count>=cfg.population*cfg.generations:
-                        raise ValueError("unexpected pending proposals")
-                    proposed,_=affordable(cfg,propose(cfg,count//cfg.population,state),
-                                          state.node_steps+state.memory_updates)
-                    extra=[{**r,"metrics":None} for r in proposed]
-                if offset>=len(extra) or actual!=extra[offset]:
-                    raise ValueError("journal pending proposal mismatch")
-                offset+=1
-            if extra is not None and offset!=len(extra):
-                raise ValueError("incomplete pending batch")
+    with Journal(database,meta) as original:
+        original.audit()
+        count=original.count()
+        if not count:
+            raise ValueError("empty journal")
+        with tempfile.TemporaryDirectory() as tmp:
+            other=Path(tmp)/"replay.sqlite"
+            result=run(cfg,other,native_path=native_path,workers=workers,stop_after=count)
+            with Journal(other,meta) as replay:
+                state=SearchState(cfg.population)
+                extra=None
+                offset=0
+                for actual,expected in zip_longest(original.iter_rows(),replay.iter_rows()):
+                    if expected is not None:
+                        if actual!=expected:
+                            raise ValueError("journal replay mismatch")
+                        if expected["metrics"] is not None:
+                            state.add(expected)
+                        continue
+                    # A crash can stage the next complete generation before
+                    # committing a candidate. Validate that pending batch too.
+                    if extra is None:
+                        if count%cfg.population or count>=cfg.population*cfg.generations:
+                            raise ValueError("unexpected pending proposals")
+                        proposed,_=affordable(cfg,propose(cfg,count//cfg.population,state),
+                                              state.node_steps+state.memory_updates)
+                        extra=[{**r,"metrics":None} for r in proposed]
+                    if offset>=len(extra) or actual!=extra[offset]:
+                        raise ValueError("journal pending proposal mismatch")
+                    offset+=1
+                if extra is not None and offset!=len(extra):
+                    raise ValueError("incomplete pending batch")
     return {"replay":"verified","completed":count,"status":result["status"]}
 
 
