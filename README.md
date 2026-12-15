@@ -45,6 +45,14 @@ A separate performance-first objective removes the direct confidence and size te
     aethermind awaken --profile advanced --objective performance
     aethermind benchmark --objective performance --seeds 200 201 202 203 204 205 206 207 208 209 210 211
 
+The fresh-seed follow-up did not establish a performance advantage from the new objective. See [complete follow-up summary](evidence/campaign-f-summary.json).
+
+## Task-solvability diagnostics
+
+    python -m aethermind.diagnostics
+
+A separate, task-aware reference uses only sensory inputs and known task rules; it is a positive control for the experimental environments, not an evolved architecture or matched-budget competitor.
+
 ## Research design
 
 Synchronous recurrent graphs contain sum, product, tanh, gating, leaky memory and oscillatory primitives. Mutation changes topology, operations and weights. Recombination maps donor edges into the recipient graph. Selection uses performance, calibration, parsimony and a two-dimensional behavioral archive. The adaptive operator scheduler estimates improvement frequencies with smoothing; it is not an unrestricted self-modifying agent.
@@ -60,4 +68,4 @@ The four initial tasks are delayed recall, conditional transformation, running p
 - E: multi-seed matched-budget baseline and ablation campaign.
 - F: independent scientific qualification, packaging and release.
 
-A–F implementation is prepared as v1.0.0rc1; final qualification, licensing and release approval remain pending. Original specification preserved separately.
+A–F source release candidate v1.0.0rc1 passed all seven CI jobs. Historical and follow-up numerical evidence is preserved; final licensing and release approval remain pending. Original specification preserved separately.

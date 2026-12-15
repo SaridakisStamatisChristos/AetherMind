@@ -24,6 +24,7 @@ jobs:
       - run: python -m pip check
       - run: aethermind --help
       - run: python -m unittest discover -s tests -v
+      - run: python -m aethermind.diagnostics > results-control.json
       - run: python -m aethermind.cli awaken --seed 42 --population 12 --generations 5 --output results/discovery.json
       - run: python -m aethermind.cli awaken --seed 42 --population 12 --generations 5 --checkpoint results/state.json --stop-after 2
       - run: python -m aethermind.cli verify results/state.json --replay
@@ -43,6 +44,7 @@ jobs:
           path: |
             results/
             dist/*.whl
+            results-control.json
   research:
     runs-on: ubuntu-latest
     timeout-minutes: 20
