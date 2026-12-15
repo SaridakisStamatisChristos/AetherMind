@@ -1,0 +1,67 @@
+name: Native engineering qualification
+on:
+  push:
+    branches: ['engineering/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.13','3.14']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      AETHERMIND_NATIVE: '1'
+      SOURCE_DATE_EPOCH: '1767225600'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip wheel . --no-deps --wheel-dir dist
+      - run: python -c "import pathlib,subprocess,sys; w=list(pathlib.Path('dist').glob('aethermind-*.whl')); assert len(w)==1; subprocess.check_call([sys.executable,'-m','pip','install',str(w[0])])"
+      - run: python -c "from aethermind.accelerated import available; assert available(), 'native extension missing'"
+      - run: python -m pip check
+      - run: python -m unittest discover -s tests -v
+      - run: aethermind-fast run fast.db --backend native --population 4 --generations 3 --episode-count 1 --length 8 --workers 2 --stop-after 5
+      - run: aethermind-fast resume fast.db --workers 2
+      - run: aethermind-fast verify fast.db
+      - run: python -m aethermind.engine_benchmark --count 128 --repeats 3 --workers 2 > throughput.json
+      - run: python -c "from pathlib import Path; print(Path('throughput.json').read_text())"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.os }}-${{ matrix.python }}
+          path: |
+            dist/*.whl
+            throughput.json
+            fast.db
+  coverage-mutation-reproducibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SOURCE_DATE_EPOCH: '1767225600'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip wheel . --no-deps --wheel-dir dist-a
+      - run: python -m pip wheel . --no-deps --wheel-dir dist-b
+      - run: python -c "from pathlib import Path; import hashlib; a=next(Path('dist-a').glob('*.whl')); b=next(Path('dist-b').glob('*.whl')); assert a.read_bytes()==b.read_bytes(); print(hashlib.sha256(a.read_bytes()).hexdigest())"
+      - run: python -c "import pathlib,subprocess,sys; subprocess.check_call([sys.executable,'-m','pip','install',str(next(pathlib.Path('dist-a').glob('*.whl')))])"
+      - run: python -m pip install coverage==7.10.7
+      - run: python -m coverage run --branch --source=aethermind -m unittest discover -s tests -v
+      - run: python -m coverage report -m
+      - run: python -m coverage json -o coverage.json
+      - run: python tools/mutation_gate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engineering-coverage
+          path: |
+            coverage.json
+            dist-a/*.whl
