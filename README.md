@@ -1,0 +1,32 @@
+# AetherMind
+
+Autonomous Cognitive Architecture Discovery Laboratory, based on the archival ACAM specification in foundation/.
+
+AetherMind evolves bounded computational graphs rather than assuming a predefined cognitive architecture. It measures observable behavior, not subjective experience. No claim of consciousness, AGI or scientific novelty is made.
+
+## Run locally
+
+Python 3.13 or 3.14; no runtime dependencies, cloud, or GPU required.
+
+    python -m pip install .
+    aethermind awaken --seed 42 --population 24 --generations 12
+    python -m unittest discover -s tests -v
+
+The JSON archive includes every candidate genome, generation, parent identities, operator, training metrics, diversity cells, champion, and independent held-out metrics. Seeded replay is intended within the same runtime; floating-point differences between platforms are possible. Use --fixed-strategy for an operator-selection ablation.
+
+## Research design
+
+Synchronous recurrent graphs contain sum, product, tanh, gating, leaky memory and oscillatory primitives. Mutation changes topology, operations and weights. Recombination maps donor edges into the recipient graph. Selection uses performance, calibration, parsimony and a two-dimensional behavioral archive. The adaptive operator scheduler estimates improvement frequencies with smoothing; it is not an unrestricted self-modifying agent.
+
+The four initial tasks are delayed recall, conditional transformation, running parity and next-symbol prediction. Confidence is calibrated against observed error. These are deliberately simple computational proxies, not evidence of consciousness. Holdout seeds are disjoint from training seeds within a run; held-out metrics are not used in selection.
+
+## Campaigns
+
+- A: immutable graph representation, runtime and seeded probes.
+- B: mutation, recombination, archive, lineage and adaptive operator selection.
+- C: checkpoint/resume and tamper-evident experiment bundles.
+- D: richer environments, self-model interventions, attention and temporal mechanisms.
+- E: multi-seed matched-budget baseline and ablation campaign.
+- F: independent scientific qualification, packaging and release.
+
+A/B implementation is the initial research milestone. C–F are not complete. CI status must be checked before promotion. Original specification preserved separately; no license selected yet.
