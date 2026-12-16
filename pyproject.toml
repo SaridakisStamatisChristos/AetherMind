@@ -1,12 +1,14 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools==80.9.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "aethermind"
-version = "1.1.0rc1"
+version = "1.2.0rc1"
 description = "Reproducible cognitive architecture discovery laboratory"
 requires-python = ">=3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 readme = "README.md"
 dependencies = []
 classifiers = [
@@ -19,6 +21,7 @@ classifiers = [
 [project.scripts]
 aethermind = "aethermind.cli:main"
 aethermind-research = "aethermind.research_recovery:main"
+aethermind-fast = "aethermind.fast_search:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
