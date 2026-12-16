@@ -1,0 +1,82 @@
+name: Publish qualified v1.2.0rc1
+on:
+  push:
+    branches: ['release/publish-v1.2.0rc1']
+    paths: ['.github/workflows/publish-qualified-rc.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: publish-v1.2.0rc1
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/release/publish-v1.2.0rc1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: cb1884199d47025c22d1c9e8492f7459ea1059a5
+      MERGE_SHA: a000a900fb1812c44d4f755f038f53ef8e7ee4a9
+      QUALIFICATION_RUN: '49777560681'
+      ARTIFACT_ID: '16988299993'
+      TAG: v1.2.0rc1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a000a900fb1812c44d4f755f038f53ef8e7ee4a9
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate approved revision and successful qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$SOURCE_SHA" "$MERGE_SHA"
+          git diff --exit-code "$SOURCE_SHA" "$MERGE_SHA"
+          gh api "repos/$GH_REPO/pulls/3" | jq -e --arg sha "$SOURCE_SHA" --arg merge "$MERGE_SHA" '.merged == true and .head.sha == $sha and .merge_commit_sha == $merge and .base.ref == "research/modular-cognition"'
+          gh api "repos/$GH_REPO/actions/runs/$QUALIFICATION_RUN" | jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .workflow_id == 454953059 and .event == "push" and .status == "completed" and .conclusion == "success"'
+          gh api "repos/$GH_REPO/actions/runs/$QUALIFICATION_RUN/jobs?per_page=100" | jq -e '[.jobs[] | select(.name != "publish")] | length == 18 and all(.[]; .conclusion == "success") and any(.[]; .name == "package")'
+          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID" | jq -e --arg sha "$SOURCE_SHA" --arg run "$QUALIFICATION_RUN" '.name == "release-candidate" and .expired == false and .workflow_run.head_sha == $sha and (.workflow_run.id | tostring) == $run'
+      - name: Download and verify qualified release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download "$QUALIFICATION_RUN" --name release-candidate --dir dist
+          test "$(cat dist/SOURCE_COMMIT.txt)" = "$SOURCE_SHA"
+          (cd dist && sha256sum --strict -c SHA256SUMS)
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          d = Path("dist")
+          sums = {}
+          for line in (d / "SHA256SUMS").read_text().splitlines():
+              digest, name = line.split("  ", 1)
+              assert Path(name).name == name and name not in sums
+              sums[name] = digest
+          assert set(sums) == {p.name for p in d.iterdir() if p.name != "SHA256SUMS" and p.is_file()}
+          assert len(list(d.glob("*.whl"))) == len(list(d.glob("*.tar.gz"))) == 1
+          assert len(list(d.glob("*-native-*.zip"))) == 2
+          for name, digest in sums.items():
+              assert hashlib.sha256((d / name).read_bytes()).hexdigest() == digest
+          PY
+      - name: Create immutable release tag and publish prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" > tag.json 2>/dev/null; then
+            jq -e --arg sha "$SOURCE_SHA" '.object.type == "commit" and .object.sha == $sha' tag.json
+          else
+            gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$SOURCE_SHA" >/dev/null
+          fi
+          gh release create "$TAG" dist/* --verify-tag --prerelease --title "AetherMind v1.2.0rc1" --notes "Apache-2.0 licensed release candidate. Qualified source: $SOURCE_SHA. PR #3 merged with identical source tree. Historical and native qualification: 17 successful jobs plus package verification. Native evaluation parity and candidate throughput measured; no claim of improved cognition or end-to-end search speedup."
+          gh release view "$TAG" --json url,isDraft,isPrerelease,tagName,assets | jq -e '.isDraft == false and .isPrerelease == true and .tagName == "v1.2.0rc1" and (.assets | length) == 6'
