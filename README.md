@@ -93,3 +93,7 @@ The full G1–G6 predecessor passed 12 CI jobs. See [scientific synthesis and re
 ## Native engineering candidate
 
 Version 1.2.0rc1 adds an optional C++17 sequence kernel, variable topology, deterministic parallel search and candidate-level SQLite recovery. See [native engineering protocol](docs/NATIVE_ENGINEERING.md). Existing scientific experiments remain available and unchanged.
+
+## License and releases
+
+AetherMind is licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE). Historical qualification claims are unchanged. The 1.2 release candidate is prepared by the release workflow, with native and historical qualification as mandatory gates. A version-matching release-candidate tag on the promoted research branch is required to publish a GitHub prerelease. The optional native library is distributed separately from the pure-Python wheel.
